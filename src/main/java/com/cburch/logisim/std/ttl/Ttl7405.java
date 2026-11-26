@@ -9,9 +9,11 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
+import java.awt.Graphics;
 
 /**
  * TTL 74x05: hex inverter with open-drain outputs.
@@ -46,7 +48,22 @@ public class Ttl7405 extends AbstractTtlGate {
   public static final int PORT_INDEX_6Y = 10;
   public static final int PORT_INDEX_6A = 11;
 
+  /**
+   * Distance from the inverter output point back to its input side. Short enough that the
+   * open-collector diamond fits on the wire between the bubble and the output pin.
+   */
+  static final int GATE_DEPTH = 10;
+
+  /** Length of the inverter's input side. */
+  static final int GATE_SPAN = 12;
+
   private static final int DELAY = 1;
+  private static final int INPUT_PIN_X = 10;
+  private static final int OUTPUT_PIN_X = 30;
+  private static final int OUTPUT_X = INPUT_PIN_X + GATE_DEPTH;
+  private static final int COLLECTOR_X = OUTPUT_X + IecDiagram.MARK / 2 + 1;
+  private static final int OUTPUT_Y_UPPER = 20;
+  private static final int OUTPUT_Y_LOWER = 40;
   private static final byte PIN_COUNT = 14;
   private static final byte[] OUTPUT_PINS = {2, 4, 6, 8, 10, 12};
   private static final String[] PORT_NAMES = {
@@ -67,14 +84,22 @@ public class Ttl7405 extends AbstractTtlGate {
 
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
-    final var g = painter.getGraphics();
-    final var portWidth = 12;
-    final var portHeight = 6;
-    final var yOutput = y + (up ? 20 : 40);
-    Drawgates.paintNot(g, x + 26, yOutput, portWidth, portHeight);
-    Drawgates.paintOpenCollector(g, x + 30, yOutput);
-    Drawgates.paintOutputgate(g, x + 30, y, x + 26, yOutput, up, height);
-    Drawgates.paintSingleInputgate(g, x + 10, y, x + 26 - portWidth, yOutput, up, height);
+    paintInverterCell(painter.getGraphics(), x, y, height, up);
+  }
+
+  /**
+   * One open-drain inverter as placed by {@code paintInternal}. {@code x} and {@code y} are the
+   * slot origin passed by {@link AbstractTtlGate}. The input pin is {@code x + 10} and the output
+   * pin is {@code x + 30}.
+   */
+  static void paintInverterCell(Graphics g, int x, int y, int height, boolean up) {
+    final var yOutput = y + (up ? OUTPUT_Y_UPPER : OUTPUT_Y_LOWER);
+    final var pinY = y + (up ? PIN_HEIGHT : height - PIN_HEIGHT);
+    final var outputX = x + OUTPUT_X;
+    IecDiagram.wire(g, x + INPUT_PIN_X, pinY, x + INPUT_PIN_X, yOutput);
+    IecDiagram.inverter(g, outputX, yOutput, GATE_DEPTH, GATE_SPAN, Direction.EAST);
+    IecDiagram.wire(g, outputX, yOutput, x + OUTPUT_PIN_X, yOutput, x + OUTPUT_PIN_X, pinY);
+    IecDiagram.openCollector(g, x + COLLECTOR_X, yOutput, Direction.EAST);
   }
 
   @Override

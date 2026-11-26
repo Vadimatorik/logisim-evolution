@@ -3,6 +3,7 @@
 # Changes #
 
 * @dev (????-??-??)
+  * Redrew the internal logic diagram of TTL 7405 with the shared IEC symbols (@Vadimatorik).
   * Fixed the Int to FP component rounding some integers wider than 53 bits one step wrong when
     converting them to 32 bit floats (@emincan2000).
   * Drew the internal logic diagram of TTL 74161 (@Vadimatorik).

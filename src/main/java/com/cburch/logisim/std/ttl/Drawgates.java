@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.prefs.AppPreferences;
 import com.cburch.logisim.util.GraphicsUtil;
@@ -238,7 +239,6 @@ public class Drawgates {
    * @param y y position of symbol
    */
   static void paintOpenCollector(Graphics g, int x, int y) {
-    g.drawPolyline(new int[] {x, x + 3, x + 6, x + 3, x}, new int[] {y, y + 3, y, y - 3, y}, 5);
-    g.drawLine(x, y + 3, x + 6, y + 3);
+    IecDiagram.openCollector(g, x, y, Direction.EAST);
   }
 }

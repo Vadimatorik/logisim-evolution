@@ -88,8 +88,11 @@ State belongs to the circuit instance, never to fields on the component factory.
 object through `InstanceState.getData()` and `InstanceState.setData()`. `TtlRegisterData` and `ClockState` provide common
 storage and edge-detection behavior for sequential devices.
 
-Implement `paintInternal()` only for the internal-structure view. Reuse `paintBase()` and the helpers in `Drawgates` where
-they match the data sheet. Painting must not contain simulation state shared across component instances.
+Implement `paintInternal()` only for the internal-structure view. Reuse `paintBase()`. Draw the symbols with
+`IecDiagram`, which always uses IEC rectangles; the sheet of those symbols is
+[ttl-iec-symbols.md](ttl-iec-symbols.md). `Drawgates` remains for components that have not moved yet. `Ttl7405` is the
+component that already draws through `IecDiagram`. Painting must not contain simulation state shared across component
+instances.
 
 ## Register and document the component ##
 
