@@ -13,10 +13,9 @@ import com.cburch.logisim.data.Direction;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import java.awt.font.FontRenderContext;
-import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 
 /**
  * IEC symbols for a TTL internal diagram.
@@ -29,6 +28,12 @@ import java.awt.geom.AffineTransform;
 final class IecDiagram {
   /** Diameter of a negation bubble and of a junction dot. */
   static final int MARK = 4;
+
+  /**
+   * Input pitch of a narrow gate. This is the 10px canvas grid used by {@code AbstractGate} when
+   * the gate size is below 40.
+   */
+  static final int INPUT_PITCH = 10;
 
   private static final String AND = "&";
   private static final String OR = "≥1";
@@ -64,6 +69,20 @@ final class IecDiagram {
   /** IEC inverter: buffer with the negation bubble on the output. */
   static void inverter(Graphics g, int outX, int outY, int width, int height, Direction output) {
     gate(g, BUFFER, outX, outY, width, height, output, true);
+  }
+
+  /**
+   * Y of input {@code index} on the narrow grid, relative to the output axis. An even count skips
+   * the center: two inputs are at −10 and +10, three at −10, 0 and +10, four at −20, −10, +10 and
+   * +20.
+   */
+  static int inputOffset(int index, int count) {
+    if (count <= 0 || index < 0 || index >= count) return 0;
+    final var skipStart = -INPUT_PITCH / 2;
+    if ((count & 1) == 1) return skipStart * (count - 1) + INPUT_PITCH * index;
+    var offset = skipStart * count + INPUT_PITCH * index;
+    if (index >= count / 2) offset += INPUT_PITCH;
+    return offset;
   }
 
   /** Negation circle centered on {@code (x, y)}. */
@@ -163,45 +182,37 @@ final class IecDiagram {
     g.drawPolygon(new int[] {0, 5, 0}, new int[] {-4, 0, 4}, 3);
   }
 
+  /**
+   * Centers the painted ink of the qualifier in the rectangle, horizontally and vertically. Font
+   * metrics include empty space above a digit, so the size comes from the glyph outline instead.
+   */
   private static void paintQualifier(
       Graphics2D g, String label, int left, int top, int boxWidth, int boxHeight) {
-    if (boxWidth < 2 || boxHeight < 2) return;
+    if (boxWidth < 2 || boxHeight < 2 || label == null || label.isEmpty()) return;
     final var pad = Math.min(1, Math.min(boxWidth, boxHeight) / 4);
     final var maxWidth = Math.max(1, boxWidth - pad * 2);
     final var maxHeight = Math.max(1, boxHeight - pad * 2);
     var size = Math.min(boxWidth, boxHeight) * 0.72f;
-    var layout = layoutFor(g, label, size);
-    var bounds = layout.getBounds();
-    while ((bounds.getWidth() > maxWidth || bounds.getHeight() > maxHeight)
-        && size > MIN_QUALIFIER_SIZE) {
+    var font = g.getFont().deriveFont(Font.PLAIN, Math.max(size, 1f));
+    var ink = visualBounds(font, label);
+    while ((ink.getWidth() > maxWidth || ink.getHeight() > maxHeight) && size > MIN_QUALIFIER_SIZE) {
       size *= 0.85f;
-      layout = layoutFor(g, label, size);
-      bounds = layout.getBounds();
+      font = g.getFont().deriveFont(Font.PLAIN, Math.max(size, 1f));
+      ink = visualBounds(font, label);
     }
-    final var x = left + (boxWidth - (float) bounds.getWidth()) / 2f - (float) bounds.getX();
-    final var y = top + (boxHeight - (float) bounds.getHeight()) / 2f - (float) bounds.getY();
-    layout.draw(g, x, y);
+    if (ink.getWidth() <= 0 || ink.getHeight() <= 0) return;
+    final var previous = g.getFont();
+    g.setFont(font);
+    final var x = left + (boxWidth - (float) ink.getWidth()) / 2f - (float) ink.getX();
+    final var baseline = top + (boxHeight - (float) ink.getHeight()) / 2f - (float) ink.getY();
+    g.drawString(label, x, baseline);
+    g.setFont(previous);
   }
 
-  /** Measures in user space, so a zoom transform on {@code g} does not size the qualifier twice. */
-  private static TextLayout layoutFor(Graphics2D g, String label, float size) {
-    final var font = g.getFont().deriveFont(Font.PLAIN, Math.max(size, 1f));
-    return new TextLayout(label, font, userSpaceContext(g));
-  }
-
-  private static FontRenderContext userSpaceContext(Graphics2D g) {
-    final var hints = g.getRenderingHints();
-    final var antialias = hints.get(RenderingHints.KEY_TEXT_ANTIALIASING);
-    final var antialiased =
-        antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_ON
-            || antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_GASP
-            || antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB
-            || antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HBGR
-            || antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_VRGB
-            || antialias == RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_VBGR;
-    final var fractional =
-        hints.get(RenderingHints.KEY_FRACTIONALMETRICS) == RenderingHints.VALUE_FRACTIONALMETRICS_ON;
-    return new FontRenderContext(new AffineTransform(), antialiased, fractional);
+  /** Glyph outline in user space, so a zoom on {@code g} does not inflate the measurement. */
+  private static Rectangle2D visualBounds(Font font, String label) {
+    final var context = new FontRenderContext(new AffineTransform(), true, true);
+    return font.createGlyphVector(context, label).getVisualBounds();
   }
 
   private static void inOutputFrame(Graphics g, int x, int y, Direction output, Runnable paint) {

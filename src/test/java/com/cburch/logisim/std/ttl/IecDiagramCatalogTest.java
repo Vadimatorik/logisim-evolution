@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.cburch.logisim.data.Direction;
@@ -42,6 +43,7 @@ class IecDiagramCatalogTest {
   private static final int LARGE_SPAN = 20;
   private static final int BLOCK_W = 32;
   private static final int BLOCK_H = 20;
+  private static final int INPUT_DEPTH = 20;
 
   @Test
   void sheetHasInk() throws IOException {
@@ -81,6 +83,19 @@ class IecDiagramCatalogTest {
     Ttl7405.paintInverterCell(g, 0, 0, AbstractTtlGate.DEFAULT_HEIGHT, true);
     g.dispose();
     assertTrue(ink(image) > 20);
+  }
+
+  @Test
+  void narrowInputGridMatchesTheCatalogPitch() {
+    assertEquals(-10, IecDiagram.inputOffset(0, 2));
+    assertEquals(10, IecDiagram.inputOffset(1, 2));
+    assertEquals(-10, IecDiagram.inputOffset(0, 3));
+    assertEquals(0, IecDiagram.inputOffset(1, 3));
+    assertEquals(10, IecDiagram.inputOffset(2, 3));
+    assertEquals(-20, IecDiagram.inputOffset(0, 4));
+    assertEquals(-10, IecDiagram.inputOffset(1, 4));
+    assertEquals(10, IecDiagram.inputOffset(2, 4));
+    assertEquals(20, IecDiagram.inputOffset(3, 4));
   }
 
   private static BufferedImage render() {
@@ -198,6 +213,33 @@ class IecDiagramCatalogTest {
                 cell("dynamicInput west", (g, w, h) -> clocked(g, w, h, Direction.WEST)))));
     bands.add(
         new Band(
+            "2 inputs, pitch 10",
+            150,
+            List.of(
+                cell("and", (g, w, h) -> inputs(g, w, h, 2, 0, Kind.AND)),
+                cell("or", (g, w, h) -> inputs(g, w, h, 2, 0, Kind.OR)),
+                cell("xor", (g, w, h) -> inputs(g, w, h, 2, 0, Kind.XOR)))));
+    bands.add(
+        new Band(
+            "3 inputs, pitch 10",
+            150,
+            List.of(
+                cell("and", (g, w, h) -> inputs(g, w, h, 3, 0, Kind.AND)),
+                cell("or", (g, w, h) -> inputs(g, w, h, 3, 0, Kind.OR)))));
+    bands.add(
+        new Band(
+            "4 inputs, pitch 10",
+            180,
+            List.of(cell("and", (g, w, h) -> inputs(g, w, h, 4, 0, Kind.AND)))));
+    bands.add(
+        new Band(
+            "Negated inputs",
+            150,
+            List.of(
+                cell("and, upper", (g, w, h) -> inputs(g, w, h, 2, 0b01, Kind.AND)),
+                cell("and, both", (g, w, h) -> inputs(g, w, h, 2, 0b11, Kind.AND)))));
+    bands.add(
+        new Band(
             "7405 inverter cell",
             180,
             List.of(
@@ -205,13 +247,44 @@ class IecDiagramCatalogTest {
                     "7405 down",
                     (g, w, h) ->
                         Ttl7405.paintInverterCell(
-                            g, (w - 20) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, false)),
+                            g, (w - 36) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, false)),
                 cell(
                     "7405 up",
                     (g, w, h) ->
                         Ttl7405.paintInverterCell(
-                            g, (w - 20) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, true)))));
+                            g, (w - 36) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, true)))));
     return bands;
+  }
+
+  /** Body height for {@code count} inputs: 10 times the count rounded up to an odd number. */
+  private static int inputSpan(int count) {
+    final var rounded = (count % 2 == 0) ? count + 1 : count;
+    return IecDiagram.INPUT_PITCH * rounded;
+  }
+
+  private static void inputs(
+      Graphics2D g, int w, int h, int count, int negatedMask, Kind kind) {
+    final var span = inputSpan(count);
+    final var outX = w - 6;
+    final var outY = h / 2;
+    switch (kind) {
+      case AND -> IecDiagram.and(g, outX, outY, INPUT_DEPTH, span, Direction.EAST, false);
+      case OR -> IecDiagram.or(g, outX, outY, INPUT_DEPTH, span, Direction.EAST, false);
+      case XOR -> IecDiagram.xor(g, outX, outY, INPUT_DEPTH, span, Direction.EAST, false);
+      case BUFFER -> IecDiagram.buffer(g, outX, outY, INPUT_DEPTH, span, Direction.EAST);
+      case INVERTER -> IecDiagram.inverter(g, outX, outY, INPUT_DEPTH, span, Direction.EAST);
+    }
+    final var side = outX - INPUT_DEPTH;
+    for (var index = 0; index < count; index++) {
+      final var y = outY + IecDiagram.inputOffset(index, count);
+      if ((negatedMask & (1 << index)) != 0) {
+        final var bubbleX = side - IecDiagram.MARK / 2;
+        IecDiagram.bubble(g, bubbleX, y);
+        IecDiagram.wire(g, bubbleX - 8, y, bubbleX - IecDiagram.MARK / 2, y);
+      } else {
+        IecDiagram.wire(g, side - 8, y, side, y);
+      }
+    }
   }
 
   private static void east(
