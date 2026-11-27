@@ -15,8 +15,6 @@ import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstancePoker;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.util.GraphicsUtil;
-import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.event.MouseEvent;
 
@@ -88,14 +86,11 @@ public class Ttl7474 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     final var g = painter.getGraphics();
-    final var state = (TtlRegisterData) painter.getData();
     super.paintBase(painter, false, false);
     drawflop(g, x, y + 1);
     drawflop(g, x + 70, y - 2);
     drawCon1(g, x, y, height);
     drawCon2(g, x, y);
-    drawState(g, x, y + 1, 0, state);
-    drawState(g, x + 70, y - 2, 1, state);
   }
 
   @Override
@@ -134,84 +129,75 @@ public class Ttl7474 extends AbstractTtlGate {
     state.setPort(7, data.getValue().get(1), 8);
   }
 
-  private void drawState(Graphics g, int x, int y, int ID, TtlRegisterData state) {
-    if (state == null) return;
-    g.setColor(state.getValue().get(ID).getColor());
-    g.fillOval(x + 33, y + 30, 8, 8);
-    g.setColor(Color.WHITE);
-    GraphicsUtil.drawCenteredText(g, state.getValue().get(ID).toDisplayString(), x + 36, y + 33);
-    g.setColor(Color.BLACK);
-  }
-
   private void drawflop(Graphics g, int x, int y) {
-    g.drawRect(x + 27, y + 20, 16, 20);
-    g.drawOval(x + 33, y + 16, 4, 4);
-    g.drawOval(x + 33, y + 40, 4, 4);
-    g.drawOval(x + 43, y + 33, 4, 4);
-    g.drawLine(x + 27, y + 33, x + 30, y + 35);
-    g.drawLine(x + 27, y + 37, x + 30, y + 35);
+    IecDiagram.block(g, x + 27, y + 20, 16, 20, "");
+    IecDiagram.bubble(g, x + 33 + (4) / 2, y + 16 + (4) / 2);
+    IecDiagram.bubble(g, x + 33 + (4) / 2, y + 40 + (4) / 2);
+    IecDiagram.bubble(g, x + 43 + (4) / 2, y + 33 + (4) / 2);
+    IecDiagram.wire(g, x + 27, y + 33, x + 30, y + 35);
+    IecDiagram.wire(g, x + 27, y + 37, x + 30, y + 35);
     g.drawString("D", x + 28, y + 28);
     g.drawString("Q", x + 38, y + 28);
   }
 
   private void drawCon1(Graphics g, int x, int y, int height) {
-    g.drawLine(x + 70, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70, y + 16);
-    g.drawLine(x + 35, y + 16, x + 70, y + 16);
-    g.drawLine(x + 35, y + 16, x + 35, y + 17);
+    IecDiagram.wire(g, x + 70, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70, y + 16);
+    IecDiagram.wire(g, x + 35, y + 16, x + 70, y + 16);
+    IecDiagram.wire(g, x + 35, y + 16, x + 35, y + 17);
 
-    g.drawLine(x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + 46);
-    g.drawLine(x + 10, y + 46, x + 35, y + 46);
-    g.drawLine(x + 35, y + 45, x + 35, y + 46);
+    IecDiagram.wire(g, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + 46);
+    IecDiagram.wire(g, x + 10, y + 46, x + 35, y + 46);
+    IecDiagram.wire(g, x + 35, y + 45, x + 35, y + 46);
 
-    g.drawLine(x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 50);
-    g.drawLine(x + 20, y + 50, x + 30, y + 50);
-    g.drawLine(x + 20, y + 26, x + 20, y + 50);
-    g.drawLine(x + 20, y + 26, x + 27, y + 26);
+    IecDiagram.wire(g, x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 50);
+    IecDiagram.wire(g, x + 20, y + 50, x + 30, y + 50);
+    IecDiagram.wire(g, x + 20, y + 26, x + 20, y + 50);
+    IecDiagram.wire(g, x + 20, y + 26, x + 27, y + 26);
 
-    g.drawLine(x + 50, y + height - AbstractTtlGate.PIN_HEIGHT, x + 50, y + 48);
-    g.drawLine(x + 22, y + 48, x + 50, y + 48);
-    g.drawLine(x + 22, y + 36, x + 22, y + 48);
-    g.drawLine(x + 22, y + 36, x + 27, y + 36);
+    IecDiagram.wire(g, x + 50, y + height - AbstractTtlGate.PIN_HEIGHT, x + 50, y + 48);
+    IecDiagram.wire(g, x + 22, y + 48, x + 50, y + 48);
+    IecDiagram.wire(g, x + 22, y + 36, x + 22, y + 48);
+    IecDiagram.wire(g, x + 22, y + 36, x + 27, y + 36);
 
-    g.drawLine(x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 48);
-    g.drawLine(x + 68, y + 48, x + 90, y + 48);
-    g.drawLine(x + 68, y + 26, x + 68, y + 48);
-    g.drawLine(x + 43, y + 26, x + 68, y + 26);
+    IecDiagram.wire(g, x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 48);
+    IecDiagram.wire(g, x + 68, y + 48, x + 90, y + 48);
+    IecDiagram.wire(g, x + 68, y + 26, x + 68, y + 48);
+    IecDiagram.wire(g, x + 43, y + 26, x + 68, y + 26);
 
-    g.drawLine(x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 50);
-    g.drawLine(x + 66, y + 50, x + 110, y + 50);
-    g.drawLine(x + 66, y + 36, x + 66, y + 50);
-    g.drawLine(x + 47, y + 36, x + 66, y + 36);
+    IecDiagram.wire(g, x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 50);
+    IecDiagram.wire(g, x + 66, y + 50, x + 110, y + 50);
+    IecDiagram.wire(g, x + 66, y + 36, x + 66, y + 50);
+    IecDiagram.wire(g, x + 47, y + 36, x + 66, y + 36);
   }
 
   private void drawCon2(Graphics g, int x, int y) {
-    g.drawLine(x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 33);
-    g.drawLine(x + 117, y + 33, x + 130, y + 33);
+    IecDiagram.wire(g, x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 33);
+    IecDiagram.wire(g, x + 117, y + 33, x + 130, y + 33);
 
-    g.drawLine(x + 110, y + AbstractTtlGate.PIN_HEIGHT, x + 110, y + 10);
-    g.drawLine(x + 110, y + 10, x + 120, y + 10);
-    g.drawLine(x + 120, y + 10, x + 120, y + 23);
-    g.drawLine(x + 113, y + 23, x + 120, y + 23);
+    IecDiagram.wire(g, x + 110, y + AbstractTtlGate.PIN_HEIGHT, x + 110, y + 10);
+    IecDiagram.wire(g, x + 110, y + 10, x + 120, y + 10);
+    IecDiagram.wire(g, x + 120, y + 10, x + 120, y + 23);
+    IecDiagram.wire(g, x + 113, y + 23, x + 120, y + 23);
 
-    g.drawLine(x + 90, y + AbstractTtlGate.PIN_HEIGHT, x + 90, y + 10);
-    g.drawLine(x + 90, y + 10, x + 105, y + 10);
-    g.drawLine(x + 105, y + 10, x + 105, y + 14);
+    IecDiagram.wire(g, x + 90, y + AbstractTtlGate.PIN_HEIGHT, x + 90, y + 10);
+    IecDiagram.wire(g, x + 90, y + 10, x + 105, y + 10);
+    IecDiagram.wire(g, x + 105, y + 10, x + 105, y + 14);
 
-    g.drawLine(x + 70, y + AbstractTtlGate.PIN_HEIGHT, x + 70, y + 10);
-    g.drawLine(x + 70, y + 10, x + 88, y + 10);
-    g.drawLine(x + 88, y + 10, x + 88, y + 33);
-    g.drawLine(x + 88, y + 33, x + 97, y + 33);
+    IecDiagram.wire(g, x + 70, y + AbstractTtlGate.PIN_HEIGHT, x + 70, y + 10);
+    IecDiagram.wire(g, x + 70, y + 10, x + 88, y + 10);
+    IecDiagram.wire(g, x + 88, y + 10, x + 88, y + 33);
+    IecDiagram.wire(g, x + 88, y + 33, x + 97, y + 33);
 
-    g.drawLine(x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 12);
-    g.drawLine(x + 50, y + 12, x + 86, y + 12);
-    g.drawLine(x + 86, y + 12, x + 86, y + 23);
-    g.drawLine(x + 86, y + 23, x + 97, y + 23);
+    IecDiagram.wire(g, x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 12);
+    IecDiagram.wire(g, x + 50, y + 12, x + 86, y + 12);
+    IecDiagram.wire(g, x + 86, y + 12, x + 86, y + 23);
+    IecDiagram.wire(g, x + 86, y + 23, x + 97, y + 23);
 
-    g.drawLine(x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 14);
-    g.drawLine(x + 30, y + 14, x + 84, y + 14);
-    g.drawLine(x + 84, y + 14, x + 84, y + 44);
-    g.drawLine(x + 84, y + 44, x + 105, y + 44);
-    g.drawLine(x + 105, y + 43, x + 105, y + 44);
+    IecDiagram.wire(g, x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 14);
+    IecDiagram.wire(g, x + 30, y + 14, x + 84, y + 14);
+    IecDiagram.wire(g, x + 84, y + 14, x + 84, y + 44);
+    IecDiagram.wire(g, x + 84, y + 44, x + 105, y + 44);
+    IecDiagram.wire(g, x + 105, y + 43, x + 105, y + 44);
   }
 
   @Override

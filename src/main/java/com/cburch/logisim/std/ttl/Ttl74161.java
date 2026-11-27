@@ -10,22 +10,16 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstancePoker;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import com.cburch.logisim.prefs.AppPreferences;
-import com.cburch.logisim.util.GraphicsUtil;
-import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
 
 public class Ttl74161 extends AbstractTtlGate {
   /**
@@ -151,131 +145,57 @@ public class Ttl74161 extends AbstractTtlGate {
     final var counterTop = y + COUNTER_TOP;
     final var counterBottom = y + COUNTER_BOTTOM;
 
-    final var previousFont = g.getFont();
-    g.setFont(new Font(Font.DIALOG, Font.PLAIN, 5));
-    g.drawRect(counterLeft, counterTop, COUNTER_RIGHT - COUNTER_LEFT, COUNTER_BOTTOM - COUNTER_TOP);
-    final var counterMidY = (counterTop + counterBottom) / 2;
-    GraphicsUtil.drawText(
-        g, "COUNTER", x + (COUNTER_LEFT + COUNTER_RIGHT) / 2, counterMidY,
-        GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-    g.drawLine(x + 28, counterBottom, x + 30, counterMidY);
-    g.drawLine(x + 32, counterBottom, x + 30, counterMidY);
-    paintAndUp(g, x + 30, y + 11, 9, 10);
-    g.drawRect(x + 114, y + 40, 8, 11);
-    drawGateMark(g, x + 118, y + 45);
-    g.setFont(previousFont);
+    final var counterWidth = COUNTER_RIGHT - COUNTER_LEFT;
+    final var counterHeight = COUNTER_BOTTOM - COUNTER_TOP;
+    IecDiagram.block(g, counterLeft, counterTop, counterWidth, counterHeight, "COUNTER");
+    IecDiagram.dynamicInput(g, x + 30, counterBottom, Direction.NORTH);
+    IecDiagram.and(g, x + 30, y + 11, 9, 12, Direction.NORTH, false);
+    // Enable gate sits between the counter and the D bus, clear of pin 7's column.
+    final var enableOutX = x + 114;
+    final var enableOutY = y + 43;
+    final var enableRight = enableOutX + 8;
+    IecDiagram.and(g, enableOutX, enableOutY, 8, 8, Direction.WEST, false);
 
-    g.drawLine(x + 30, y + 11, x + 30, pinTop);
-    g.drawLine(x + 28, y + 20, x + 28, counterTop);
+    IecDiagram.wire(g, x + 30, y + 11, x + 30, pinTop);
+    IecDiagram.wire(g, x + 28, y + 20, x + 28, counterTop);
+    IecDiagram.wire(g, x + 32, y + 24, x + 32, y + 20);
+    // ENT bends just past the counter and stops above the load wire, clear of pin 9.
+    final var entBend = x + 140;
+    final var entY = y + 39;
+    IecDiagram.wire(g, x + 32, y + 24, entBend, y + 24);
+    IecDiagram.wire(g, x + 130, pinTop, x + 130, y + 24);
+    IecDiagram.node(g, x + 130, y + 24);
+    IecDiagram.wire(g, entBend, y + 24, entBend, entY, enableRight, entY);
 
-    g.drawLine(x + 32, y + 24, x + 32, y + 20);
-    g.drawLine(x + 32, y + 24, x + 141, y + 24);
-    g.drawLine(x + 130, pinTop, x + 130, y + 24);
-    drawNode(g, x + 130, y + 24);
-    g.drawLine(x + 141, y + 24, x + 141, y + 44);
-    g.drawLine(x + 141, y + 44, x + 122, y + 44);
+    IecDiagram.bus(
+        g, x + 50 - IecDiagram.BUS_OVERHANG, y + 16, x + 110 + IecDiagram.BUS_OVERHANG, y + 16);
+    IecDiagram.bus(g, x + 110, y + 16, x + 110, counterTop);
+    IecDiagram.wire(g, x + 50, pinTop, x + 50, y + 16);
+    IecDiagram.wire(g, x + 70, pinTop, x + 70, y + 16);
+    IecDiagram.wire(g, x + 90, pinTop, x + 90, y + 16);
+    IecDiagram.wire(g, x + 110, pinTop, x + 110, y + 16);
 
-    // Straight bus out to the far face of the thick end stub. The stub shares that
-    // centre, so the bar covers the joint; a turn cuts the upper half short.
-    bus(g, x + 49.5f, y + 16, x + 111f, y + 16);
-    bus(g, x + 110, y + 16, x + 110, counterTop);
-    g.drawLine(x + 50, pinTop, x + 50, y + 16);
-    g.drawLine(x + 70, pinTop, x + 70, y + 16);
-    g.drawLine(x + 90, pinTop, x + 90, y + 16);
-    g.drawLine(x + 110, pinTop, x + 110, y + 16);
+    IecDiagram.bus(
+        g, x + 50 - IecDiagram.BUS_OVERHANG, y + 48, x + 110 + IecDiagram.BUS_OVERHANG, y + 48);
+    IecDiagram.bus(g, x + 69, y + 48, x + 69, counterBottom);
+    IecDiagram.wire(g, x + 50, pinBottom, x + 50, y + 48);
+    IecDiagram.wire(g, x + 70, pinBottom, x + 70, y + 48);
+    IecDiagram.wire(g, x + 90, pinBottom, x + 90, y + 48);
+    IecDiagram.wire(g, x + 110, pinBottom, x + 110, y + 48);
 
-    busPath(
-        g,
-        new float[] {x + 49.5f, x + 69, x + 69},
-        new float[] {y + 48, y + 48, counterBottom});
-    bus(g, x + 69, y + 48, x + 110.5f, y + 48);
-    g.drawLine(x + 50, pinBottom, x + 50, y + 48);
-    g.drawLine(x + 70, pinBottom, x + 70, y + 48);
-    g.drawLine(x + 90, pinBottom, x + 90, y + 48);
-    g.drawLine(x + 110, pinBottom, x + 110, y + 48);
+    final var bubbleY = counterBottom + IecDiagram.MARK / 2;
+    final var bubbleFar = counterBottom + IecDiagram.MARK;
+    IecDiagram.bubble(g, x + 17, bubbleY);
+    IecDiagram.wire(g, x + 10, pinBottom, x + 10, y + 48, x + 17, y + 48, x + 17, bubbleFar);
+    IecDiagram.wire(g, x + 30, pinBottom, x + 30, counterBottom);
 
-    g.drawOval(x + 16, counterBottom, 2, 2);
-    g.drawLine(x + 10, pinBottom, x + 10, y + 48);
-    g.drawLine(x + 10, y + 48, x + 17, y + 48);
-    g.drawLine(x + 17, y + 48, x + 17, y + 40);
+    IecDiagram.bubble(g, x + 132, bubbleY);
+    // Pin 9 stays on its own column and meets the bubble below ENT.
+    final var loadLane = y + 42;
+    IecDiagram.wire(g, x + 150, pinTop, x + 150, loadLane, x + 132, loadLane, x + 132, bubbleFar);
 
-    g.drawLine(x + 30, pinBottom, x + 30, counterBottom);
-
-    g.drawOval(x + 131, counterBottom, 2, 2);
-    g.drawLine(x + 150, pinTop, x + 150, y + 42);
-    g.drawLine(x + 150, y + 42, x + 132, y + 42);
-    g.drawLine(x + 132, y + 42, x + 132, y + 40);
-
-    g.drawLine(x + 114, y + 45, x + 99, y + 45);
-    g.drawLine(x + 99, y + 45, x + 99, counterBottom);
-    g.drawLine(x + 130, pinBottom, x + 130, y + 48);
-    g.drawLine(x + 130, y + 48, x + 122, y + 48);
-  }
-
-  /** Thick bus. The butt end sits half a pixel outside the outermost tap. */
-  private static void busPath(Graphics g, float[] xs, float[] ys) {
-    if (!(g instanceof Graphics2D g2) || xs.length == 0) {
-      for (var i = 1; i < xs.length; i++) {
-        g.drawLine(Math.round(xs[i - 1]), Math.round(ys[i - 1]), Math.round(xs[i]), Math.round(ys[i]));
-      }
-      return;
-    }
-    final var previous = g2.getStroke();
-    g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-    final var path = new Path2D.Float();
-    path.moveTo(xs[0], ys[0]);
-    for (var i = 1; i < xs.length; i++) {
-      path.lineTo(xs[i], ys[i]);
-    }
-    g2.draw(path);
-    g2.setStroke(previous);
-  }
-
-  /** Thick bus. The butt end sits half a pixel outside the outermost tap. */
-  private static void bus(Graphics g, float x1, float y1, float x2, float y2) {
-    if (!(g instanceof Graphics2D g2)) {
-      g.drawLine(Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2));
-      return;
-    }
-    final var previous = g2.getStroke();
-    g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-    g2.draw(new Line2D.Float(x1, y1, x2, y2));
-    g2.setStroke(previous);
-  }
-
-  /** AND with the output on top. A label that does not fit becomes the arc form. */
-  private static void paintAndUp(Graphics g, int outX, int outY, int depth, int span) {
-    final var left = outX - span / 2;
-    if (rectangularGates() && gateMarkFits(g, span, depth)) {
-      g.drawRect(left, outY, span, depth);
-      drawGateMark(g, outX, outY + depth / 2);
-      return;
-    }
-    final var radius = depth / 2;
-    GraphicsUtil.drawCenteredArc(g, outX, outY + radius, radius, 0, 180);
-    final var back = outY + depth;
-    g.drawLine(outX - radius, outY + radius, left, back);
-    g.drawLine(outX + radius, outY + radius, left + span, back);
-    g.drawLine(left, back, left + span, back);
-  }
-
-  private static boolean rectangularGates() {
-    return AppPreferences.SHAPE_RECTANGULAR.equals(AppPreferences.GATE_SHAPE.get());
-  }
-
-  private static boolean gateMarkFits(Graphics g, int width, int height) {
-    final var bounds =
-        GraphicsUtil.getTextBounds(
-            g, "&", 0, 0, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-    return bounds.width < width && bounds.height < height;
-  }
-
-  private static void drawGateMark(Graphics g, int cx, int cy) {
-    GraphicsUtil.drawText(g, "&", cx, cy, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-  }
-
-  private static void drawNode(Graphics g, int x, int y) {
-    g.fillOval(x - 1, y - 1, 2, 2);
+    IecDiagram.wire(g, enableOutX, enableOutY, x + 100, enableOutY, x + 100, counterBottom);
+    IecDiagram.wire(g, x + 130, pinBottom, x + 130, enableOutY + 2, enableRight, enableOutY + 2);
   }
 
   public static void updateState(InstanceState state, Long value) {

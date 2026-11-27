@@ -10,14 +10,13 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstancePoker;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.event.MouseEvent;
 
@@ -182,38 +181,21 @@ public class Ttl7476 extends AbstractTtlGate {
     final var left = x + 18;
     final var blockTop = y + 22;
     final var blockBottom = y + 38;
-    g.drawRect(left, blockTop, 44, 16);
-    label(g, x + 40, y + 30);
-    clockWedgeBottom(g, x + 25, blockBottom);
-    bubble(g, x + 35, blockBottom + 1);
-    bubble(g, x + 45, blockBottom + 1);
-    bubble(g, x + 50, blockTop - 1);
+    final var below = blockBottom + IecDiagram.MARK;
+    final var above = blockTop - IecDiagram.MARK;
+    IecDiagram.block(g, left, blockTop, 44, 16, "JK");
+    IecDiagram.dynamicInput(g, x + 25, blockBottom, Direction.NORTH);
+    IecDiagram.bubble(g, x + 35, blockBottom + IecDiagram.MARK / 2);
+    IecDiagram.bubble(g, x + 45, blockBottom + IecDiagram.MARK / 2);
+    IecDiagram.bubble(g, x + 50, blockTop - IecDiagram.MARK / 2);
 
-    g.drawLine(x + 10, bottom, x + 10, y + 44);
-    g.drawLine(x + 10, y + 44, x + 25, y + 44);
-    g.drawLine(x + 25, y + 44, x + 25, blockBottom);
-
-    g.drawLine(x + 10, top, x + 10, y + 16);
-    g.drawLine(x + 10, y + 16, x + 30, y + 16);
-    g.drawLine(x + 30, y + 16, x + 30, blockTop);
-
-    g.drawLine(x + 30, bottom, x + 30, y + 44);
-    g.drawLine(x + 30, y + 44, x + 35, y + 44);
-    g.drawLine(x + 35, y + 44, x + 35, y + 40);
-
-    g.drawLine(x + 50, bottom, x + 50, y + 44);
-    g.drawLine(x + 50, y + 44, x + 45, y + 44);
-    g.drawLine(x + 45, y + 44, x + 45, y + 40);
-
-    g.drawLine(x + 70, bottom, x + 70, y + 44);
-    g.drawLine(x + 70, y + 44, x + 55, y + 44);
-    g.drawLine(x + 55, y + 44, x + 55, blockBottom);
-
-    g.drawLine(x + 30, top, x + 30, y + 12);
-    g.drawLine(x + 30, y + 12, x + 40, y + 12);
-    g.drawLine(x + 40, y + 12, x + 40, blockTop);
-
-    g.drawLine(x + 50, top, x + 50, y + 20);
+    IecDiagram.wire(g, x + 10, bottom, x + 10, y + 44, x + 25, y + 44, x + 25, blockBottom);
+    IecDiagram.wire(g, x + 10, top, x + 10, y + 16, x + 30, y + 16, x + 30, blockTop);
+    IecDiagram.wire(g, x + 30, bottom, x + 30, y + 44, x + 35, y + 44, x + 35, below);
+    IecDiagram.wire(g, x + 50, bottom, x + 50, y + 44, x + 45, y + 44, x + 45, below);
+    IecDiagram.wire(g, x + 70, bottom, x + 70, y + 44, x + 55, y + 44, x + 55, blockBottom);
+    IecDiagram.wire(g, x + 30, top, x + 30, y + 12, x + 40, y + 12, x + 40, blockTop);
+    IecDiagram.wire(g, x + 50, top, x + 50, above);
   }
 
   /**
@@ -224,56 +206,21 @@ public class Ttl7476 extends AbstractTtlGate {
     final var left = x + 103;
     final var blockTop = y + 22;
     final var blockBottom = y + 38;
-    g.drawRect(left, blockTop, 44, 16);
-    label(g, x + 125, y + 30);
-    clockWedgeBottom(g, x + 110, blockBottom);
-    bubble(g, x + 120, blockBottom + 1);
-    bubble(g, x + 130, blockBottom + 1);
-    bubble(g, x + 135, blockTop - 1);
+    final var below = blockBottom + IecDiagram.MARK;
+    final var above = blockTop - IecDiagram.MARK;
+    IecDiagram.block(g, left, blockTop, 44, 16, "JK");
+    IecDiagram.dynamicInput(g, x + 110, blockBottom, Direction.NORTH);
+    IecDiagram.bubble(g, x + 120, blockBottom + IecDiagram.MARK / 2);
+    IecDiagram.bubble(g, x + 130, blockBottom + IecDiagram.MARK / 2);
+    IecDiagram.bubble(g, x + 135, blockTop - IecDiagram.MARK / 2);
 
-    g.drawLine(x + 110, bottom, x + 110, blockBottom);
-
-    g.drawLine(x + 90, top, x + 90, y + 16);
-    g.drawLine(x + 90, y + 16, x + 115, y + 16);
-    g.drawLine(x + 115, y + 16, x + 115, blockTop);
-
-    g.drawLine(x + 130, bottom, x + 130, y + 48);
-    g.drawLine(x + 130, y + 48, x + 120, y + 48);
-    g.drawLine(x + 120, y + 48, x + 120, y + 40);
-
-    g.drawLine(x + 150, bottom, x + 150, y + 44);
-    g.drawLine(x + 150, y + 44, x + 130, y + 44);
-    g.drawLine(x + 130, y + 44, x + 130, y + 40);
-
-    g.drawLine(x + 150, top, x + 150, y + 40);
-    g.drawLine(x + 150, y + 40, x + 140, y + 40);
-    g.drawLine(x + 140, y + 40, x + 140, blockBottom);
-
-    g.drawLine(x + 110, top, x + 110, y + 12);
-    g.drawLine(x + 110, y + 12, x + 125, y + 12);
-    g.drawLine(x + 125, y + 12, x + 125, blockTop);
-
-    g.drawLine(x + 130, top, x + 130, y + 16);
-    g.drawLine(x + 130, y + 16, x + 135, y + 16);
-    g.drawLine(x + 135, y + 16, x + 135, y + 20);
-  }
-
-  /** Block name centered on the text bounds, clear of the clock wedge. */
-  private static void label(Graphics g, int cx, int cy) {
-    g.setFont(new Font(Font.DIALOG_INPUT, Font.BOLD, 7));
-    GraphicsUtil.drawText(g, "JK", cx, cy, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-  }
-
-  /** Falling-edge mark: base on the bottom edge, tip four pixels inside. */
-  private static void clockWedgeBottom(Graphics g, int axisX, int edgeY) {
-    final var tipY = edgeY - 4;
-    g.drawLine(axisX - 3, edgeY, axisX, tipY);
-    g.drawLine(axisX + 3, edgeY, axisX, tipY);
-  }
-
-  /** Inversion bubble, 2×2, centered on the wire axis and touching the symbol face. */
-  private static void bubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
+    IecDiagram.wire(g, x + 110, bottom, x + 110, blockBottom);
+    IecDiagram.wire(g, x + 90, top, x + 90, y + 16, x + 115, y + 16, x + 115, blockTop);
+    IecDiagram.wire(g, x + 130, bottom, x + 130, y + 48, x + 120, y + 48, x + 120, below);
+    IecDiagram.wire(g, x + 150, bottom, x + 150, y + 44, x + 130, y + 44, x + 130, below);
+    IecDiagram.wire(g, x + 150, top, x + 150, y + 40, x + 140, y + 40, x + 140, blockBottom);
+    IecDiagram.wire(g, x + 110, top, x + 110, y + 12, x + 125, y + 12, x + 125, blockTop);
+    IecDiagram.wire(g, x + 130, top, x + 130, y + 16, x + 135, y + 16, x + 135, above);
   }
 
   @Override

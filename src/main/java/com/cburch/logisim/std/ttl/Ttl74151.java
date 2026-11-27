@@ -81,47 +81,29 @@ public class Ttl74151 extends AbstractTtlGate {
     // D0..D1
     for (var i = 0; i <= 1; i++) {
       // D0
-      g.drawPolyline(
-          new int[] { x + 70 - i * 20, x + 70 - i * 20, x + 34 - i * 2, x + 34 - i * 2, x + 45 + i * 10, x + 45 + i * 10 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 47 + i * 3, y + 47 + i * 3, y + 27 - i * 2, y + 27 - i * 2, y + 29 },
-          6);
+      IecDiagram.wire(g, x + 70 - i * 20, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70 - i * 20, y + 47 + i * 3, x + 34 - i * 2, y + 47 + i * 3, x + 34 - i * 2, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
     }
 
     // D2..D3
     for (var i = 2; i <= 3; i++) {
       // D2
-      g.drawPolyline(
-          new int[] { x + 70 - i * 20, x + 70 - i * 20, x + 45 + i * 10, x + 45 + i * 10 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 27 - i * 2, y + 27 - i * 2, y + 29 },
-          4);
+      IecDiagram.wire(g, x + 70 - i * 20, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70 - i * 20, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
     }
 
     // D4..D7
     for (var i = 4; i <= 7; i++) {
-      g.drawPolyline(
-          new int[] { x - 50 + i * 20, x - 50 + i * 20, x + 45 + i * 10, x + 45 + i * 10 },
-          new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + 27 - i * 2, y + 27 - i * 2, y + 29 },
-          4);
+      IecDiagram.wire(g, x - 50 + i * 20, y + AbstractTtlGate.PIN_HEIGHT, x - 50 + i * 20, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
     }
 
     // Y
-    g.drawPolyline(
-        new int[] { x + 90, x + 90, x + 75, x + 75 },
-        new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 50, y + 50, y + 44 },
-        4);
+    IecDiagram.wire(g, x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 50, x + 75, y + 50, x + 75, y + 44);
 
     // W
-    g.drawPolyline(
-        new int[] { x + 110, x + 110, x + 85, x + 85 },
-        new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 47, y + 47, y + 46 },
-        4);
-    g.drawOval(x + 84, y + 44, 2, 2);
+    IecDiagram.wire(g, x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 47, x + 85, y + 47, x + 85, y + 46);
+    IecDiagram.bubble(g, x + 84 + (2) / 2, y + 44 + (2) / 2);
 
     // Mux
-    g.drawPolygon(
-        new int[] { x + 35, x + 125, x + 120, x + 40 },
-        new int[] { y + 29, y + 29, y + 44, y + 44 },
-        4);
+    IecDiagram.block(g, x + 35, y + 29, 90, 15, "MUX");
 
     for (var i = 0; i <= 7; i++) {
       g.drawString(Integer.toString(i), x + 43 + i * 10, y + 34);
@@ -131,37 +113,22 @@ public class Ttl74151 extends AbstractTtlGate {
     g.drawString("E", x + 116, y + 43);
 
     // Enable
-    g.drawPolyline(
-        new int[] { x + 130, x + 130, x + 123 },
-        new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 41, y + 41 },
-        3);
-    g.drawOval(x + 121, y + 40, 2, 2);
+    IecDiagram.wire(g, x + 130, y + height - AbstractTtlGate.PIN_HEIGHT, x + 130, y + 41, x + 123, y + 41);
+    IecDiagram.bubble(g, x + 121 + (2) / 2, y + 40 + (2) / 2);
 
     // Select A
-    g.drawPolyline(
-        new int[] { x + 110, x + 110, x + 112 },
-        new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + 9, y + 11 },
-        3);
+    IecDiagram.wire(g, x + 110, y + AbstractTtlGate.PIN_HEIGHT, x + 110, y + 9, x + 112, y + 11);
 
     // Select B
-    g.drawPolyline(
-        new int[] { x + 130, x + 130, x + 132 },
-        new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + 9, y + 11 },
-        3);
+    IecDiagram.wire(g, x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 9, x + 132, y + 11);
 
     // Select C
-    g.drawPolyline(
-        new int[] { x + 150, x + 150, x + 148 },
-        new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + 9, y + 11 },
-        3);
+    IecDiagram.wire(g, x + 150, y + AbstractTtlGate.PIN_HEIGHT, x + 150, y + 9, x + 148, y + 11);
 
     // Select bus
     g.setStroke(new BasicStroke(2));
-    g.drawLine(x + 112, y + 11, x + 148, y + 11);
-    g.drawPolyline(
-        new int[] { x + 134, x + 134, x + 124 },
-        new int[] { y + 11, y + 34, y + 34 },
-        3);
+    IecDiagram.wire(g, x + 112, y + 11, x + 148, y + 11);
+    IecDiagram.wire(g, x + 134, y + 11, x + 134, y + 34, x + 124, y + 34);
   }
 
   private record LogicScope(InstanceState state) {

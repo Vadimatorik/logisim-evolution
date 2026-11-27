@@ -10,12 +10,12 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import java.awt.Color;
 import java.awt.Graphics;
 
 /**
@@ -55,7 +55,6 @@ public class Ttl74393 extends AbstractTtlGate {
   private static final int BITS = 4;
   private static final int STAGE_MASK = (1 << BITS) - 1;
   private static final int DELAY = 4;
-  private static final int BUBBLE_SIZE = 4;
   private static final BitWidth WIDTH = BitWidth.create(BITS);
   private static final byte[] OUTPUT_PINS = {3, 4, 5, 6, 8, 9, 10, 11};
   private static final String[] PORT_NAMES = {
@@ -96,14 +95,10 @@ public class Ttl74393 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     final var g = painter.getGraphics();
     super.paintBase(painter, false, false);
-    g.setColor(Color.BLACK);
-    final var rawState = painter.getData();
-    final TtlRegisterData stored =
-        rawState instanceof TtlRegisterData register ? register : null;
     // Counter 1 sits on the lower pins. Q0..Q3 are pins 3..6.
-    drawRipple(g, x, y, height, false, new int[] {50, 70, 90, 110}, 10, 30, stored, COUNTER_1);
+    drawRipple(g, x, y, height, false, new int[] {50, 70, 90, 110}, 10, 30);
     // Counter 2 sits on the upper pins. Q0..Q3 are pins 11, 10, 9, 8.
-    drawRipple(g, x, y, height, true, new int[] {70, 90, 110, 130}, 30, 50, stored, COUNTER_2);
+    drawRipple(g, x, y, height, true, new int[] {70, 90, 110, 130}, 30, 50);
   }
 
   /**
@@ -118,9 +113,7 @@ public class Ttl74393 extends AbstractTtlGate {
       boolean alongTop,
       int[] outputs,
       int clockOffset,
-      int resetOffset,
-      TtlRegisterData stored,
-      int word) {
+      int resetOffset) {
     final var boxWidth = 10;
     final var boxHeight = 10;
     final var top = alongTop ? y + 12 : y + height - 22;
@@ -131,68 +124,32 @@ public class Ttl74393 extends AbstractTtlGate {
       final var center = x + outputs[stage];
       final var left = center - boxWidth / 2;
       final var right = left + boxWidth;
-      g.drawRect(left, top, boxWidth, boxHeight);
-      g.drawLine(left, mid - 2, left + 3, mid);
-      g.drawLine(left, mid + 2, left + 3, mid);
-      drawBit(g, center, mid, stored, word, stage);
-      // One straight Q lead. The tap is on that axis, clear of the box.
+      IecDiagram.block(g, left, top, boxWidth, boxHeight, "");
+      IecDiagram.dynamicInput(g, left, mid, Direction.EAST);
       final var nodeX = right + 3;
-      g.drawLine(right, mid, nodeX, mid);
-      g.drawLine(nodeX, mid, nodeX, towardPins);
-      g.drawLine(nodeX, towardPins, center, towardPins);
-      g.drawLine(center, towardPins, center, pinY);
+      IecDiagram.wire(g, right, mid, nodeX, mid, nodeX, towardPins, center, towardPins, center, pinY);
       if (stage + 1 < outputs.length) {
         final var nextLeft = x + outputs[stage + 1] - boxWidth / 2;
-        g.drawLine(nodeX, mid, nextLeft - BUBBLE_SIZE, mid);
-        drawClockBubble(g, nextLeft, mid);
-        drawNode(g, nodeX, mid);
+        IecDiagram.wire(g, nodeX, mid, nextLeft - IecDiagram.MARK, mid);
+        IecDiagram.bubble(g, nextLeft - IecDiagram.MARK / 2, mid);
+        IecDiagram.node(g, nodeX, mid);
       }
     }
 
     final var firstLeft = x + outputs[0] - boxWidth / 2;
     final var clockX = x + clockOffset;
-    g.drawLine(clockX, pinY, clockX, mid);
-    g.drawLine(clockX, mid, firstLeft - BUBBLE_SIZE, mid);
-    drawClockBubble(g, firstLeft, mid);
+    IecDiagram.wire(g, clockX, pinY, clockX, mid, firstLeft - IecDiagram.MARK, mid);
+    IecDiagram.bubble(g, firstLeft - IecDiagram.MARK / 2, mid);
 
     final var rail = alongTop ? top + boxHeight + 4 : top - 4;
     final var resetX = x + resetOffset;
     final var resetEdge = alongTop ? top + boxHeight : top;
-    g.drawLine(resetX, pinY, resetX, rail);
-    g.drawLine(resetX, rail, x + outputs[outputs.length - 1], rail);
+    IecDiagram.wire(g, resetX, pinY, resetX, rail, x + outputs[outputs.length - 1], rail);
     for (var stage = 0; stage < outputs.length; stage++) {
       final var output = x + outputs[stage];
-      g.drawLine(output, rail, output, resetEdge);
-      // The rail ends at the last stage, so that corner is not a junction.
-      if (stage + 1 < outputs.length) {
-        drawNode(g, output, rail);
-      }
+      IecDiagram.wire(g, output, rail, output, resetEdge);
+      if (stage + 1 < outputs.length) IecDiagram.node(g, output, rail);
     }
-  }
-
-  /** Bubble whose right side touches the clock input. The wire stops at its left side. */
-  private static void drawClockBubble(Graphics g, int inputX, int mid) {
-    g.drawOval(inputX - BUBBLE_SIZE, mid - BUBBLE_SIZE / 2, BUBBLE_SIZE, BUBBLE_SIZE);
-  }
-
-  /** Junction dot centered on the crossing of two wires. Every node uses this size. */
-  private static void drawNode(Graphics g, int x, int y) {
-    g.fillOval(x - 2, y - 2, 4, 4);
-  }
-
-  private static void drawBit(
-      Graphics g, int centerX, int centerY, TtlRegisterData data, int word, int bit) {
-    if (data == null) {
-      return;
-    }
-    final var value = data.getValue(word);
-    if (bit < 0 || bit >= value.getWidth()) {
-      return;
-    }
-    final var bitValue = value.get(bit);
-    g.setColor(bitValue.getColor());
-    g.fillOval(centerX - 2, centerY - 2, 4, 4);
-    g.setColor(Color.BLACK);
   }
 
   private static TtlRegisterData getStateData(InstanceState state) {

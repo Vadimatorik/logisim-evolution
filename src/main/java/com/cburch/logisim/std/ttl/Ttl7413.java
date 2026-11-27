@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 
@@ -47,25 +48,17 @@ public class Ttl7413 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
     final var g = painter.getGraphics();
-    Drawgates.paintAnd(g, x + 125, y + 20, 10, 10, inverted);
-    Drawgates.paintAnd(g, x + 105, y + 40, 10, 10, inverted);
-    final var offset = inverted ? 0 : -4;
-    g.drawLine(x + 129 + offset, y + 20, x + 130, y + 20);
-    g.drawLine(x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 20);
-    g.drawLine(x + 109 + offset, y + 40, x + 110, y + 40);
-    g.drawLine(x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 40);
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var leave = inverted ? IecDiagram.MARK / 2 : 0;
+    IecDiagram.and(g, x + 125, y + 20, 10, 16, Direction.EAST, inverted);
+    IecDiagram.and(g, x + 105, y + 40, 10, 16, Direction.EAST, inverted);
+    IecDiagram.wire(g, x + 125 + leave, y + 20, x + 130, y + 20, x + 130, top);
+    IecDiagram.wire(g, x + 105 + leave, y + 40, x + 110, y + 40, x + 110, bottom);
     for (var i = 0; i < 5; i++) {
-      if (i != 2) {
-        g.drawLine(
-            x + 10 + i * 20,
-            y + height - AbstractTtlGate.PIN_HEIGHT,
-            x + 10 + i * 20,
-            y + 36 + i * 2);
-        g.drawLine(x + 10 + i * 20, y + 36 + i * 2, x + 95, y + 36 + i * 2);
-        g.drawLine(
-            x + 30 + i * 20, y + AbstractTtlGate.PIN_HEIGHT, x + 30 + i * 20, y + 24 - i * 2);
-        g.drawLine(x + 30 + i * 20, y + 24 - i * 2, x + 115, y + 24 - i * 2);
-      }
+      if (i == 2) continue;
+      IecDiagram.wire(g, x + 10 + i * 20, bottom, x + 10 + i * 20, y + 36 + i * 2, x + 95, y + 36 + i * 2);
+      IecDiagram.wire(g, x + 30 + i * 20, top, x + 30 + i * 20, y + 24 - i * 2, x + 115, y + 24 - i * 2);
     }
   }
 

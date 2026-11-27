@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
@@ -36,25 +37,18 @@ public class Ttl7430 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
     final var g = painter.getGraphics();
-    Drawgates.paintAnd(g, x + 123, y + 30, 10, 18, true);
-    g.drawLine(x + 70, y + AbstractTtlGate.PIN_HEIGHT, x + 70, y + 23);
-    g.drawLine(x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 25);
-    g.drawLine(x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + 27);
-    g.drawLine(x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 29);
-    g.drawLine(x + 50, y + height - AbstractTtlGate.PIN_HEIGHT, x + 50, y + 31);
-    g.drawLine(x + 70, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70, y + 33);
-    g.drawLine(x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 35);
-    g.drawLine(x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 37);
-    g.drawLine(x + 70, y + 23, x + 113, y + 23);
-    g.drawLine(x + 50, y + 25, x + 113, y + 25);
-    g.drawLine(x + 10, y + 27, x + 113, y + 27);
-    g.drawLine(x + 30, y + 29, x + 113, y + 29);
-    g.drawLine(x + 50, y + 31, x + 113, y + 31);
-    g.drawLine(x + 70, y + 33, x + 113, y + 33);
-    g.drawLine(x + 90, y + 35, x + 113, y + 35);
-    g.drawLine(x + 110, y + 37, x + 113, y + 37);
-    g.drawLine(x + 128, y + 30, x + 130, y + 30);
-    g.drawLine(x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 30);
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    IecDiagram.and(g, x + 123, y + 30, 10, 18, Direction.EAST, true);
+    IecDiagram.wire(g, x + 70, top, x + 70, y + 23, x + 113, y + 23);
+    IecDiagram.wire(g, x + 50, top, x + 50, y + 25, x + 113, y + 25);
+    IecDiagram.wire(g, x + 10, bottom, x + 10, y + 27, x + 113, y + 27);
+    IecDiagram.wire(g, x + 30, bottom, x + 30, y + 29, x + 113, y + 29);
+    IecDiagram.wire(g, x + 50, bottom, x + 50, y + 31, x + 113, y + 31);
+    IecDiagram.wire(g, x + 70, bottom, x + 70, y + 33, x + 113, y + 33);
+    IecDiagram.wire(g, x + 90, bottom, x + 90, y + 35, x + 113, y + 35);
+    IecDiagram.wire(g, x + 110, bottom, x + 110, y + 37, x + 113, y + 37);
+    IecDiagram.wire(g, x + 123 + IecDiagram.MARK / 2, y + 30, x + 130, y + 30, x + 130, top);
   }
 
   @Override

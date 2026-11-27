@@ -148,22 +148,22 @@ public class Ttl74190 extends AbstractTtlGate {
     final var previousFont = g.getFont();
     g.setFont(new Font(Font.DIALOG, Font.PLAIN, 6));
     for (var bit = 0; bit < left.length; bit++) {
-      g.drawRect(left[bit], top, 12, bottom - top);
+      IecDiagram.block(g, left[bit], top, 12, bottom - top, "");
       GraphicsUtil.drawCenteredText(g, Integer.toString(bit), clockX[bit], labelY);
-      g.drawLine(clockX[bit] - 2, top, clockX[bit], top + 3);
-      g.drawLine(clockX[bit] + 2, top, clockX[bit], top + 3);
+      IecDiagram.wire(g, clockX[bit] - 2, top, clockX[bit], top + 3);
+      IecDiagram.wire(g, clockX[bit] + 2, top, clockX[bit], top + 3);
     }
-    g.drawRect(x + 74, top, 14, bottom - top);
+    IecDiagram.block(g, x + 74, top, 14, bottom - top, "");
     GraphicsUtil.drawCenteredText(g, "TC", x + 81, labelY);
     g.setFont(previousFont);
 
     final var clockRail = y + 19;
-    g.drawLine(clockX[0], clockRail, clockX[clockX.length - 1], clockRail);
+    IecDiagram.wire(g, clockX[0], clockRail, clockX[clockX.length - 1], clockRail);
     for (var stage : clockX) {
-      g.drawLine(stage, clockRail, stage, top);
+      IecDiagram.wire(g, stage, clockRail, stage, top);
     }
-    g.drawLine(x + 81, clockRail, x + 81, top);
-    g.drawLine(pinX(x, CP), pinTop, pinX(x, CP), clockRail);
+    IecDiagram.wire(g, x + 81, clockRail, x + 81, top);
+    IecDiagram.wire(g, pinX(x, CP), pinTop, pinX(x, CP), clockRail);
     drawNode(g, pinX(x, CP), clockRail);
     drawNode(g, clockX[1], clockRail);
     drawNode(g, x + 81, clockRail);
@@ -171,67 +171,67 @@ public class Ttl74190 extends AbstractTtlGate {
 
     // D/U is a straight run up its pin column. It does not jog around nRC.
     final var directionRail = y + 15;
-    g.drawLine(x + 36, directionRail, x + 116, directionRail);
+    IecDiagram.wire(g, x + 36, directionRail, x + 116, directionRail);
     for (var stage : new int[] {x + 36, x + 56, x + 96, x + 116, x + 77}) {
-      g.drawLine(stage, directionRail, stage, top);
+      IecDiagram.wire(g, stage, directionRail, stage, top);
     }
-    g.drawLine(pinX(x, DU), pinBottom, pinX(x, DU), directionRail);
+    IecDiagram.wire(g, pinX(x, DU), pinBottom, pinX(x, DU), directionRail);
     drawNode(g, x + 56, directionRail);
     drawNode(g, x + 77, directionRail);
     drawNode(g, pinX(x, DU), directionRail);
     drawNode(g, x + 96, directionRail);
 
     final var dataLane = y + 11;
-    g.drawLine(pinX(x, D0), pinTop, pinX(x, D0), y + 30);
-    g.drawLine(pinX(x, D0), y + 30, x + 34, y + 30);
-    g.drawLine(pinX(x, D1), pinBottom, pinX(x, D1), y + 49);
-    g.drawLine(pinX(x, D1), y + 49, x + 22, y + 49);
-    g.drawLine(x + 22, dataLane, x + 22, y + 49);
-    g.drawLine(x + 22, dataLane, x + 64, dataLane);
-    g.drawLine(x + 64, dataLane, x + 64, top);
-    g.drawLine(pinX(x, D2), pinTop, pinX(x, D2), dataLane);
-    g.drawLine(x + 104, dataLane, pinX(x, D2), dataLane);
-    g.drawLine(x + 104, dataLane, x + 104, top);
-    g.drawLine(pinX(x, D3), pinTop, pinX(x, D3), y + 30);
-    g.drawLine(x + 126, y + 30, pinX(x, D3), y + 30);
+    IecDiagram.wire(g, pinX(x, D0), pinTop, pinX(x, D0), y + 30);
+    IecDiagram.wire(g, pinX(x, D0), y + 30, x + 34, y + 30);
+    IecDiagram.wire(g, pinX(x, D1), pinBottom, pinX(x, D1), y + 49);
+    IecDiagram.wire(g, pinX(x, D1), y + 49, x + 22, y + 49);
+    IecDiagram.wire(g, x + 22, dataLane, x + 22, y + 49);
+    IecDiagram.wire(g, x + 22, dataLane, x + 64, dataLane);
+    IecDiagram.wire(g, x + 64, dataLane, x + 64, top);
+    IecDiagram.wire(g, pinX(x, D2), pinTop, pinX(x, D2), dataLane);
+    IecDiagram.wire(g, x + 104, dataLane, pinX(x, D2), dataLane);
+    IecDiagram.wire(g, x + 104, dataLane, x + 104, top);
+    IecDiagram.wire(g, pinX(x, D3), pinTop, pinX(x, D3), y + 30);
+    IecDiagram.wire(g, x + 126, y + 30, pinX(x, D3), y + 30);
 
     // One nPL vertical. The stage drops leave that rail; none runs beside it.
     final var loadRail = y + 43;
     final int[] loadX = {x + 38, x + 58, x + 98, x + 118};
-    g.drawLine(loadX[0], loadRail, loadX[loadX.length - 1], loadRail);
+    IecDiagram.wire(g, loadX[0], loadRail, loadX[loadX.length - 1], loadRail);
     for (var stage : loadX) {
-      g.drawLine(stage, bottom + 2, stage, loadRail);
-      g.drawOval(stage - 1, bottom, 2, 2);
+      IecDiagram.wire(g, stage, bottom + 2, stage, loadRail);
+      IecDiagram.bubble(g, stage - 1 + (2) / 2, bottom + (2) / 2);
     }
-    g.drawLine(pinX(x, PL), pinTop, pinX(x, PL), loadRail);
+    IecDiagram.wire(g, pinX(x, PL), pinTop, pinX(x, PL), loadRail);
     drawNode(g, loadX[1], loadRail);
     drawNode(g, loadX[2], loadRail);
     drawNode(g, pinX(x, PL), loadRail);
 
-    g.drawLine(x + 46, y + 30, pinX(x, Q0), y + 30);
-    g.drawLine(pinX(x, Q0), y + 30, pinX(x, Q0), pinBottom);
+    IecDiagram.wire(g, x + 46, y + 30, pinX(x, Q0), y + 30);
+    IecDiagram.wire(g, pinX(x, Q0), y + 30, pinX(x, Q0), pinBottom);
     final var outputLane = y + 47;
-    g.drawLine(x + 62, bottom, x + 62, outputLane);
-    g.drawLine(pinX(x, Q1), outputLane, x + 62, outputLane);
-    g.drawLine(pinX(x, Q1), outputLane, pinX(x, Q1), pinBottom);
-    g.drawLine(x + 102, bottom, x + 102, outputLane);
-    g.drawLine(x + 102, outputLane, pinX(x, Q2), outputLane);
-    g.drawLine(pinX(x, Q2), outputLane, pinX(x, Q2), pinBottom);
-    g.drawLine(x + 122, bottom, x + 122, outputLane);
-    g.drawLine(x + 122, outputLane, pinX(x, Q3), outputLane);
-    g.drawLine(pinX(x, Q3), outputLane, pinX(x, Q3), pinBottom);
+    IecDiagram.wire(g, x + 62, bottom, x + 62, outputLane);
+    IecDiagram.wire(g, pinX(x, Q1), outputLane, x + 62, outputLane);
+    IecDiagram.wire(g, pinX(x, Q1), outputLane, pinX(x, Q1), pinBottom);
+    IecDiagram.wire(g, x + 102, bottom, x + 102, outputLane);
+    IecDiagram.wire(g, x + 102, outputLane, pinX(x, Q2), outputLane);
+    IecDiagram.wire(g, pinX(x, Q2), outputLane, pinX(x, Q2), pinBottom);
+    IecDiagram.wire(g, x + 122, bottom, x + 122, outputLane);
+    IecDiagram.wire(g, x + 122, outputLane, pinX(x, Q3), outputLane);
+    IecDiagram.wire(g, pinX(x, Q3), outputLane, pinX(x, Q3), pinBottom);
 
     // Bubbles touch the left edge of TC. The pin column turns into each axis.
     final var bubbleX = x + 73;
-    g.drawLine(pinX(x, RC), pinTop, pinX(x, RC), y + 28);
-    g.drawLine(pinX(x, RC), y + 28, bubbleX - 1, y + 28);
-    g.drawOval(bubbleX - 1, y + 27, 2, 2);
-    g.drawLine(pinX(x, CE), y + 34, pinX(x, CE), pinBottom);
-    g.drawLine(pinX(x, CE), y + 34, bubbleX - 1, y + 34);
-    g.drawOval(bubbleX - 1, y + 33, 2, 2);
-    g.drawLine(pinX(x, TC), pinTop, pinX(x, TC), dataLane);
-    g.drawLine(x + 85, dataLane, pinX(x, TC), dataLane);
-    g.drawLine(x + 85, dataLane, x + 85, top);
+    IecDiagram.wire(g, pinX(x, RC), pinTop, pinX(x, RC), y + 28);
+    IecDiagram.wire(g, pinX(x, RC), y + 28, bubbleX - 1, y + 28);
+    IecDiagram.bubble(g, bubbleX - 1 + (2) / 2, y + 27 + (2) / 2);
+    IecDiagram.wire(g, pinX(x, CE), y + 34, pinX(x, CE), pinBottom);
+    IecDiagram.wire(g, pinX(x, CE), y + 34, bubbleX - 1, y + 34);
+    IecDiagram.bubble(g, bubbleX - 1 + (2) / 2, y + 33 + (2) / 2);
+    IecDiagram.wire(g, pinX(x, TC), pinTop, pinX(x, TC), dataLane);
+    IecDiagram.wire(g, x + 85, dataLane, pinX(x, TC), dataLane);
+    IecDiagram.wire(g, x + 85, dataLane, x + 85, top);
   }
 
   private static int pinX(int x, int pin) {
@@ -239,7 +239,7 @@ public class Ttl74190 extends AbstractTtlGate {
   }
 
   private static void drawNode(Graphics g, int x, int y) {
-    g.fillOval(x - 1, y - 1, 2, 2);
+    IecDiagram.node(g, x - 1 + (2) / 2, y - 1 + (2) / 2);
   }
 
   @Override
@@ -448,7 +448,7 @@ public class Ttl74190 extends AbstractTtlGate {
   }
 
   private static void structureBubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 2, centerY - 2, 4, 4);
+    IecDiagram.bubble(g, centerX - 2 + (4) / 2, centerY - 2 + (4) / 2);
   }
 
   private static void structureDot(

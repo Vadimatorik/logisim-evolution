@@ -9,9 +9,11 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.util.LineBuffer;
+import java.awt.Graphics;
 
 /** TTL 74x04: hex inverter gate */
 public class Ttl7404 extends AbstractTtlGate {
@@ -50,12 +52,14 @@ public class Ttl7404 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     final var g = painter.getGraphics();
-    final var portwidth = 12;
-    final var portheight = 6;
-    final var youtput = y + (up ? 20 : 40);
-    Drawgates.paintNot(g, x + 26, youtput, portwidth, portheight);
-    Drawgates.paintOutputgate(g, x + 30, y, x + 26, youtput, up, height);
-    Drawgates.paintSingleInputgate(g, x + 10, y, x + 26 - portwidth, youtput, up, height);
+    final var yOut = y + (up ? 20 : 40);
+    final var pinY = y + (up ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
+    final var outPin = x + 30;
+    final var depth = 12;
+    final var outX = outPin - 4 - IecDiagram.MARK / 2;
+    IecDiagram.inverter(g, outX, yOut, depth, 12, Direction.EAST);
+    IecDiagram.wire(g, x + 10, pinY, x + 10, yOut, outX - depth, yOut);
+    IecDiagram.wire(g, outX + IecDiagram.MARK / 2, yOut, outPin, yOut, outPin, pinY);
   }
 
   @Override

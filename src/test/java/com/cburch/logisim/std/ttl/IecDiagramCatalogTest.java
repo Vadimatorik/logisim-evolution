@@ -71,6 +71,7 @@ class IecDiagramCatalogTest {
       IecDiagram.xor(g, 40, 40, LARGE_DEPTH, LARGE_SPAN, direction, true);
       IecDiagram.buffer(g, 40, 40, Ttl7405.GATE_DEPTH, Ttl7405.GATE_SPAN, direction);
       IecDiagram.inverter(g, 40, 40, Ttl7405.GATE_DEPTH, Ttl7405.GATE_SPAN, direction);
+      IecDiagram.triangle(g, 40, 40, 12, 5, direction);
       IecDiagram.openCollector(g, 40, 40, direction);
       IecDiagram.dynamicInput(g, 40, 40, direction);
     }
@@ -192,6 +193,23 @@ class IecDiagramCatalogTest {
                     (g, w, h) -> {
                       IecDiagram.wire(g, 8, h / 2, 8, 12, w / 2, 12, w / 2, h - 12, w - 8, h - 12);
                       IecDiagram.node(g, w / 2, 12);
+                    }),
+                cell(
+                    "bus",
+                    (g, w, h) -> {
+                      final var left = 16;
+                      final var right = w - 16;
+                      final var mid = h / 2;
+                      IecDiagram.bus(
+                          g,
+                          left - IecDiagram.BUS_OVERHANG,
+                          mid,
+                          right + IecDiagram.BUS_OVERHANG,
+                          mid);
+                      final var leftTap = IecDiagram.busTap(g, left, mid, Direction.SOUTH);
+                      IecDiagram.wire(g, leftTap[0], leftTap[1], leftTap[0], h - 12);
+                      final var rightTap = IecDiagram.busTap(g, right, mid, Direction.SOUTH);
+                      IecDiagram.wire(g, rightTap[0], rightTap[1], rightTap[0], h - 12);
                     }))));
     bands.add(
         new Band(
@@ -211,6 +229,46 @@ class IecDiagramCatalogTest {
                 cell("dynamicInput north", (g, w, h) -> clocked(g, w, h, Direction.NORTH)),
                 cell("dynamicInput south", (g, w, h) -> clocked(g, w, h, Direction.SOUTH)),
                 cell("dynamicInput west", (g, w, h) -> clocked(g, w, h, Direction.WEST)))));
+    bands.add(
+        new Band(
+            "Triangle",
+            120,
+            List.of(
+                cell(
+                    "triangle east",
+                    (g, w, h) -> IecDiagram.triangle(g, w - 24, h / 2, 12, 5, Direction.EAST)),
+                cell(
+                    "triangle north",
+                    (g, w, h) -> IecDiagram.triangle(g, w / 2, 16, 12, 5, Direction.NORTH)),
+                cell(
+                    "triangle south",
+                    (g, w, h) -> IecDiagram.triangle(g, w / 2, h - 16, 12, 5, Direction.SOUTH)),
+                cell(
+                    "triangle west",
+                    (g, w, h) -> IecDiagram.triangle(g, 24, h / 2, 12, 5, Direction.WEST)))));
+    bands.add(
+        new Band(
+            "Controlled buffer",
+            140,
+            List.of(
+                cell(
+                    "controlledBuffer",
+                    (g, w, h) -> {
+                      final var outX = w - 24;
+                      final var outY = h / 2;
+                      IecDiagram.controlledBuffer(g, outX, outY, 28, 24, Direction.EAST, true);
+                      IecDiagram.wire(g, 12, outY, outX - 28, outY);
+                      IecDiagram.wire(g, outX - 14, outY + 12, outX - 14, h - 16);
+                    }))));
+    bands.add(
+        new Band(
+            "Pulse",
+            120,
+            List.of(
+                cell(
+                    "pulse",
+                    (g, w, h) ->
+                        IecDiagram.pulse(g, 16, 28, w - 36, w - 16, h / 2 + 8, h / 2 - 10)))));
     bands.add(
         new Band(
             "2 inputs, pitch 10",
@@ -247,12 +305,12 @@ class IecDiagramCatalogTest {
                     "7405 down",
                     (g, w, h) ->
                         Ttl7405.paintInverterCell(
-                            g, (w - 36) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, false)),
+                            g, (w - 30) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, false)),
                 cell(
                     "7405 up",
                     (g, w, h) ->
                         Ttl7405.paintInverterCell(
-                            g, (w - 36) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, true)))));
+                            g, (w - 30) / 2 - 10, 0, AbstractTtlGate.DEFAULT_HEIGHT, true)))));
     return bands;
   }
 

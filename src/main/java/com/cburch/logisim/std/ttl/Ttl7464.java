@@ -9,9 +9,10 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.prefs.AppPreferences;
+import java.awt.Graphics;
 
 public class Ttl7464 extends AbstractTtlGate {
   /**
@@ -35,24 +36,16 @@ public class Ttl7464 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
-    final var isIEC = AppPreferences.GATE_SHAPE.get().equals(AppPreferences.SHAPE_RECTANGULAR);
-    final var AndOffset = isIEC ? 10 : 0;
+    final var AndOffset = 10;
     final var gfx = painter.getGraphics();
-    Drawgates.paintOr(gfx, x + 125, y + 35, 10, isIEC ? 40 : 10, true, false);
-    Drawgates.paintAnd(gfx, x + 105 + AndOffset, y + 20, 10, 10, false);
-    Drawgates.paintAnd(gfx, x + 105 + AndOffset, y + 30, 10, 10, false);
-    Drawgates.paintAnd(gfx, x + 105 + AndOffset, y + 40, 10, 10, false);
-    Drawgates.paintAnd(gfx, x + 105 + AndOffset, y + 50, 10, 10, false);
-    gfx.drawLine(x + 129, y + 35, x + 130, y + 35);
-    gfx.drawLine(x + 130, y + 35, x + 130, y + AbstractTtlGate.PIN_HEIGHT);
+    IecDiagram.or(gfx, x + 125, y + 35, 10, 40, Direction.EAST, true);
+    IecDiagram.and(gfx, x + 105 + AndOffset, y + 20, 10, 10, Direction.EAST, false);
+    IecDiagram.and(gfx, x + 105 + AndOffset, y + 30, 10, 10, Direction.EAST, false);
+    IecDiagram.and(gfx, x + 105 + AndOffset, y + 40, 10, 10, Direction.EAST, false);
+    IecDiagram.and(gfx, x + 105 + AndOffset, y + 50, 10, 10, Direction.EAST, false);
+    IecDiagram.wire(gfx, x + 125 + IecDiagram.MARK / 2, y + 35, x + 130, y + 35, x + 130, y + AbstractTtlGate.PIN_HEIGHT);
     int[] posX, posY;
     for (var i = 0; i < 4; i++) {
-      if (!isIEC) {
-        int tmpOff = (i == 0) || (i == 3) ? 2 : 0;
-        posX = new int[] {x + 105, x + 107 + tmpOff, x + 107 + tmpOff, x + 111};
-        posY = new int[] {y + 20 + i * 10, y + 20 + i * 10, y + 32 + i * 2, y + 32 + i * 2};
-        gfx.drawPolyline(posX, posY, 4);
-      }
       posX = new int[] {x + 10 + i * 20, x + 10 + i * 20, x + 95 + AndOffset};
       posY =
           new int[] {
@@ -60,27 +53,36 @@ public class Ttl7464 extends AbstractTtlGate {
             y + 33 - i * 2,
             y + 33 - i * 2
           };
-      gfx.drawPolyline(posX, posY, 3);
+      wire(gfx, posX, posY);
       if (i < 2) {
         posX = new int[] {x + 30 + i * 20, x + 30 + i * 20, x + 95 + AndOffset};
         posY = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 38 + i * 5, y + 38 + i * 5};
-        gfx.drawPolyline(posX, posY, 3);
+        wire(gfx, posX, posY);
         posX = new int[] {x + 70 + i * 20, x + 70 + i * 20, x + 95 + AndOffset};
         posY = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 47 + i * 3, y + 47 + i * 3};
-        gfx.drawPolyline(posX, posY, 3);
+        wire(gfx, posX, posY);
       }
     }
     posX = new int[] {x + 90, x + 90, x + 95 + AndOffset};
     posY = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 23, y + 23};
-    gfx.drawPolyline(posX, posY, 3);
+    wire(gfx, posX, posY);
     posX = new int[] {x + 110, x + 110, x + 93 + AndOffset, x + 93 + AndOffset, x + 95 + AndOffset};
     posY = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 12, y + 12, y + 18, y + 18};
-    gfx.drawPolyline(posX, posY, 5);
+    wire(gfx, posX, posY);
     posY =
         new int[] {
           y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 12, y + height - 12, y + 53, y + 53
         };
-    gfx.drawPolyline(posX, posY, 5);
+    wire(gfx, posX, posY);
+  }
+
+  private static void wire(Graphics g, int[] xs, int[] ys) {
+    final var points = new int[xs.length * 2];
+    for (var i = 0; i < xs.length; i++) {
+      points[i * 2] = xs[i];
+      points[i * 2 + 1] = ys[i];
+    }
+    IecDiagram.wire(g, points);
   }
 
   @Override

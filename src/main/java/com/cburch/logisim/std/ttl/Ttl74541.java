@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
@@ -73,74 +74,27 @@ public class Ttl74541 extends AbstractTtlGate {
             null);
   }
 
-  /** Draw the buffer shape (triangle) plus connectors for all inputs and outputs.
-   *
-   * @param graphics the graphics context
-   * @param x the x coordinate of the tip of the triangle
-   * @param y the y coordinate of the tip of the triangle
-   * @param top the y coordinate of the top-edge of the device (!)
-   * @param bottom the y coordinate of the bottom-edge of the device (!)
-   */
-  private void drawBuffer(Graphics2D graphics, int x, int y, int top, int bottom) {
-    final var g =  (Graphics2D) graphics.create();
-
-    // Input
-    g.drawPolyline(
-        new int[] { x - 10, x - 10, x, x },
-        new int[] { bottom - AbstractTtlGate.PIN_HEIGHT, y + 20, y + 20, y + 10 },
-        4);
-
-    // Buffer
-    g.drawPolyline(
-        new int[] { x, x + 5, x - 5, x },
-        new int[] { y, y + 10, y + 10, y },
-        4);
-
-    // Output
-    g.drawPolyline(
-        new int[] { x + 10, x + 10, x, x },
-        new int[] { top + AbstractTtlGate.PIN_HEIGHT, y - 5, y - 5, y },
-        4);
-
-    // Control
-    g.drawPolyline(
-        new int[] { x - 10, x - 10, x - 3 },
-        new int[] { y + 15, y + 5, y + 5 },
-        3);
-  }
-
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
-
-    final var g = (Graphics2D) painter.getGraphics();
-
-    // Draw buffers
+    final var g = painter.getGraphics();
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var rail = y + 40;
+    IecDiagram.and(g, x + 28, rail, 12, 12, Direction.EAST, false);
+    IecDiagram.bubble(g, x + 16, rail + 3);
+    IecDiagram.bubble(g, x + 16, rail - 3);
+    IecDiagram.wire(g, x + 10, bottom, x + 10, rail + 3, x + 16 - IecDiagram.MARK, rail + 3);
+    IecDiagram.wire(g, x + 30, top, x + 30, y + 20, x + 10, y + 20, x + 10, rail - 3, x + 16 - IecDiagram.MARK, rail - 3);
+    IecDiagram.wire(g, x + 28, rail, x + 180, rail);
     for (var i = 0; i < 8; i++) {
-      drawBuffer(g, x + 40 + i * 20, y + 25, y, y + height);
+      final var col = x + 50 + i * 20;
+      IecDiagram.triangle(g, col, y + 22, 10, 5, Direction.NORTH);
+      IecDiagram.wire(g, col, bottom, col, y + 32);
+      IecDiagram.wire(g, col, y + 22, col, top);
+      IecDiagram.node(g, col, rail);
+      IecDiagram.wire(g, col, rail, col, y + 27);
     }
-
-    // OE1
-    g.drawPolyline(
-        new int[] { x + 10, x + 10, x + 13 },
-        new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 43, y + 43 },
-        3);
-    g.drawOval(x + 13, y + 42, 2, 2);
-
-    // OE2
-    g.drawPolyline(
-        new int[] { x + 30, x + 30, x + 10, x + 10, x + 13 },
-        new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + 20, y + 20, y + 37, y + 37 },
-        5);
-    g.drawOval(x + 13, y + 36, 2, 2);
-
-    // AND
-    g.drawPolyline(
-        new int[] { x + 22, x + 15, x + 15, x + 22 },
-        new int[] { y + 35, y + 35, y + 45, y + 45 },
-        4);
-    g.drawArc(x + 17, y + 35, 10, 10, 270, 180);
-    g.drawLine(x + 27, y + 40, x + 170, y + 40);
   }
 
   private record LogicScope(InstanceState state) {

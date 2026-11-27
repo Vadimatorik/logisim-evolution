@@ -10,14 +10,13 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
 
 /**
@@ -56,10 +55,6 @@ public class Ttl74390 extends AbstractTtlGate {
 
   private static final int DELAY = 4;
   private static final int HALVES = 2;
-  /** Datasheet section height. Dialog 8 label bounds are 13 px, so the block matches them. */
-  private static final int BLOCK_H = 13;
-  private static final int DIV2_W = 28;
-  private static final Font SECTION_FONT = new Font(Font.DIALOG, Font.PLAIN, 8);
   private static final BitWidth WIDTH = BitWidth.create(4);
   private static final byte[] OUTPUT_PORTS = {3, 5, 6, 7, 9, 10, 11, 13};
   private static final String[] PORT_NAMES = {
@@ -96,31 +91,19 @@ public class Ttl74390 extends AbstractTtlGate {
     final var g = painter.getGraphics();
     super.paintBase(painter, false, false);
     g.setColor(Color.BLACK);
-    final var previousFont = g.getFont();
-    g.setFont(SECTION_FONT);
     drawHalf(g, x, y, height, true);
     drawHalf(g, x, y, height, false);
-    g.setFont(previousFont);
   }
 
   /**
-   * One decade as the datasheet draws it: a ÷2 section and a ÷5 section with a shared reset.
-   * Outputs leave the long face toward the pins. The falling-edge clock enters the opposite long
-   * face. Reset enters the short face toward its pin; the link to ÷5 crosses that half's clock in
-   * the gap, because the clock pin stands between the reset pin and the ÷5 block.
+   * One decade as the datasheet draws it. Outputs leave the long face toward the pins. Clocks and
+   * reset both enter the opposite face, on separate rails, so the short sides stay clear. ÷2 and
+   * ÷5 share one row.
    *
    * @param pinBelow true when this half's pins are on the bottom of the package
    */
   private static void drawHalf(Graphics g, int x, int y, int height, boolean pinBelow) {
     final int pinY = pinBelow ? y + height - PIN_HEIGHT : y + PIN_HEIGHT;
-    final int blockTop = pinBelow ? pinY - 4 - BLOCK_H : pinY + 4;
-    final int midY = blockTop + BLOCK_H / 2;
-    final int innerY = pinBelow ? blockTop : blockTop + BLOCK_H;
-    final int outerY = pinBelow ? blockTop + BLOCK_H : blockTop;
-    final int cpRail = pinBelow ? innerY - 4 : innerY + 4;
-    final int bubbleFar = pinBelow ? innerY - 2 : innerY + 2;
-    final int bubbleCenter = pinBelow ? innerY - 1 : innerY + 1;
-    final int busY = pinBelow ? outerY + 2 : outerY - 2;
     final int q0 = pinBelow ? x + 50 : x + 70;
     final int q1 = pinBelow ? x + 90 : x + 110;
     final int q2 = pinBelow ? x + 110 : x + 130;
@@ -128,67 +111,88 @@ public class Ttl74390 extends AbstractTtlGate {
     final int cp0Pin = pinBelow ? x + 10 : x + 30;
     final int mrPin = pinBelow ? x + 30 : x + 50;
     final int cp1Pin = pinBelow ? x + 70 : x + 90;
-    final int div2Left = q0 - DIV2_W / 2;
-    final int div2Clock = div2Left + 6;
-    final int div5Left = q1 - 7;
-    final int div5Width = q3 + 7 - div5Left;
-    final int div5Clock = div5Left + div5Width / 3;
-    final int riseX = div2Left + DIV2_W + 2;
 
-    drawSection(g, div2Left, blockTop, DIV2_W, "÷2", div2Clock, pinBelow);
-    drawSection(g, div5Left, blockTop, div5Width, "÷5", div5Clock, pinBelow);
+    final int blockH = 12;
+    final int blockTop = pinBelow ? pinY - 4 - blockH : pinY + 4;
+    final int innerY = pinBelow ? blockTop : blockTop + blockH;
+    final int outerY = pinBelow ? blockTop + blockH : blockTop;
+    final int sign = pinBelow ? -1 : 1;
+    // Bubble sits on the inner edge. Reset runs four pixels further out. A clock that must
+    // cross the reset column does so eight pixels out, then drops to its bubble.
+    final int bubbleY = innerY + sign * IecDiagram.MARK / 2;
+    final int bubbleFar = innerY + sign * IecDiagram.MARK;
+    final int resetRail = innerY + sign * 4;
+    final int clockRun = innerY + sign * 8;
+    final int div2W = 28;
+    final int div2Left = q0 - div2W / 2;
+    final int div2Clock = div2Left + 8;
+    final int div5Left = q1 - 6;
+    final int div5W = q3 + 4 - div5Left;
+    final int div5Clock = div5Left + 10;
+    final int div2Drop = div2Left + div2W - 6;
+    final int div5Drop = div5Left + div5W - 8;
+    final var into = pinBelow ? Direction.SOUTH : Direction.NORTH;
 
-    wire(g, q0, outerY, q0, pinY);
-    wire(g, q1, outerY, q1, pinY);
-    wire(g, q2, outerY, q2, pinY);
-    wire(g, q3, outerY, q3, pinY);
+    IecDiagram.block(g, div2Left, blockTop, div2W, blockH, "÷2");
+    IecDiagram.block(g, div5Left, blockTop, div5W, blockH, "÷5");
+    IecDiagram.dynamicInput(g, div2Clock, innerY, into);
+    IecDiagram.dynamicInput(g, div5Clock, innerY, into);
+    IecDiagram.bubble(g, div2Clock, bubbleY);
+    IecDiagram.bubble(g, div5Clock, bubbleY);
 
-    wire(g, cp0Pin, pinY, cp0Pin, cpRail);
-    wire(g, cp0Pin, cpRail, div2Clock, cpRail);
-    wire(g, div2Clock, cpRail, div2Clock, bubbleFar);
-    wire(g, cp1Pin, pinY, cp1Pin, cpRail);
-    wire(g, cp1Pin, cpRail, div5Clock, cpRail);
-    wire(g, div5Clock, cpRail, div5Clock, bubbleFar);
-    drawBubble(g, div2Clock, bubbleCenter);
-    drawBubble(g, div5Clock, bubbleCenter);
+    IecDiagram.wire(g, q0, outerY, q0, pinY);
+    IecDiagram.wire(g, q1, outerY, q1, pinY);
+    IecDiagram.wire(g, q2, outerY, q2, pinY);
+    IecDiagram.wire(g, q3, outerY, q3, pinY);
 
-    wire(g, mrPin, pinY, mrPin, midY);
-    wire(g, mrPin, midY, div2Left, midY);
-    wire(g, mrPin, busY, riseX, busY);
-    drawNode(g, mrPin, busY);
-    wire(g, riseX, busY, riseX, midY);
-    wire(g, riseX, midY, div5Left, midY);
-  }
-
-  /** Horizontal section. The clock wedge sits off the label axis, tip inside, base on the face. */
-  private static void drawSection(
-      Graphics g, int left, int top, int width, String label, int clockX, boolean pinBelow) {
-    g.drawRect(left, top, width, BLOCK_H);
-    final int face = pinBelow ? top : top + BLOCK_H;
-    final int tip = pinBelow ? face + 3 : face - 3;
-    g.drawLine(clockX - 2, face, clockX + 2, face);
-    g.drawLine(clockX - 2, face, clockX, tip);
-    g.drawLine(clockX + 2, face, clockX, tip);
-    GraphicsUtil.drawText(
+    // A clock whose pin is on the far side of reset crosses that column on clockRun,
+    // beyond the end of the reset wire. Otherwise it stays on its own pin column.
+    reachClock(g, cp0Pin, pinY, clockRun, mrPin, div2Clock, bubbleFar, sign);
+    reachClock(g, cp1Pin, pinY, clockRun, mrPin, div5Clock, bubbleFar, sign);
+    IecDiagram.wire(g, mrPin, pinY, mrPin, resetRail);
+    // Step around a clock drop when the rail has to pass it.
+    railInto(
         g,
-        label,
-        left + width / 2,
-        top + BLOCK_H / 2,
-        GraphicsUtil.H_CENTER,
-        GraphicsUtil.V_CENTER_OVERALL);
+        mrPin,
+        resetRail,
+        innerY,
+        clockRun,
+        new int[] {div2Clock, div5Clock},
+        new int[] {div2Drop, div5Drop});
   }
 
-  private static void wire(Graphics g, int x0, int y0, int x1, int y1) {
-    g.drawLine(x0, y0, x1, y1);
+  /** Pin to {@code clockRun}, across to the clock column, then into the bubble. */
+  private static void reachClock(
+      Graphics g, int pinX, int pinY, int clockRun, int resetX, int clockX, int bubbleFar, int sign) {
+    final boolean crosses = pinX < resetX && resetX < clockX || clockX < resetX && resetX < pinX;
+    if (!crosses) {
+      IecDiagram.wire(g, pinX, pinY, pinX, bubbleFar, clockX, bubbleFar);
+      return;
+    }
+    IecDiagram.wire(g, pinX, pinY, pinX, clockRun, clockX, clockRun, clockX, bubbleFar);
   }
 
-  /** Even 2×2 inversion mark. Centre on the wire axis; the wire stops on the far side. */
-  private static void drawBubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
-  }
-
-  private static void drawNode(Graphics g, int nodeX, int nodeY) {
-    g.fillOval(nodeX - 1, nodeY - 1, 2, 2);
+  /**
+   * Reset rail from {@code fromX} to each drop, stepping into the inner edge. A clock that stands
+   * on that run is passed on {@code aroundY}.
+   */
+  private static void railInto(
+      Graphics g, int fromX, int railY, int edgeY, int aroundY, int[] clocks, int[] drops) {
+    var cursor = fromX;
+    var clockIndex = 0;
+    for (final var drop : drops) {
+      while (clockIndex < clocks.length && clocks[clockIndex] < drop) {
+        final var clock = clocks[clockIndex++];
+        if (clock <= cursor) continue;
+        final var before = clock - 4;
+        final var after = clock + 4;
+        IecDiagram.wire(
+            g, cursor, railY, before, railY, before, aroundY, after, aroundY, after, railY);
+        cursor = after;
+      }
+      IecDiagram.wire(g, cursor, railY, drop, railY, drop, edgeY);
+      cursor = drop;
+    }
   }
 
   private static TtlRegisterData getStateData(InstanceState state) {

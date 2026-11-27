@@ -9,14 +9,11 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-
-import java.awt.BasicStroke;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.geom.GeneralPath;
 
 /*
  * Class simulates a TTL7487 IC
@@ -86,170 +83,107 @@ public class Ttl7487 extends AbstractTtlGate {
    * /C into the second inverter. Each NAND output and that inverter meet in an XOR.
    */
   private static void drawSchematic(Graphics g, int x, int y) {
-    drawNand(g, x, y, 36, 11, 10, 8);
-    drawNot(g, x, y, 36, 21, 10, 5);
-    drawXor(g, x, y, 56, 13, 10, 12);
-    drawNand(g, x, y, 36, 35, 10, 8);
-    drawNot(g, x, y, 36, 45, 10, 4);
-    drawXor(g, x, y, 56, 37, 10, 12);
-    drawNand(g, x, y, 92, 11, 10, 8);
-    drawNot(g, x, y, 92, 21, 10, 5);
-    drawXor(g, x, y, 108, 13, 10, 12);
-    drawNand(g, x, y, 92, 35, 10, 8);
-    drawNot(g, x, y, 92, 45, 10, 4);
-    drawXor(g, x, y, 108, 37, 10, 12);
+    // NAND and the following inverter are the same 10×8 rectangle. Both channels sit low enough
+    // that each output meets the XOR on its left face, clear of the corners.
+    drawNand(g, x, y, 36, 10, 10, 8);
+    drawNot(g, x, y, 36, 20, 10, 8);
+    drawXor(g, x, y, 56, 12, 10, 16);
+    drawNand(g, x, y, 36, 34, 10, 8);
+    drawNot(g, x, y, 36, 43, 10, 8);
+    drawXor(g, x, y, 56, 36, 10, 14);
+    drawNand(g, x, y, 92, 10, 10, 8);
+    drawNot(g, x, y, 92, 20, 10, 8);
+    drawXor(g, x, y, 108, 12, 10, 16);
+    drawNand(g, x, y, 92, 34, 10, 8);
+    drawNot(g, x, y, 92, 43, 10, 8);
+    drawXor(g, x, y, 108, 36, 10, 14);
     drawNotDown(g, x, y, 126, 11, 8, 10);
     drawNotUp(g, x, y, 6, 39, 8, 10);
 
-    wire(g, x, y, 30, 7, 30, 13, 36, 13);
-    wire(g, x, y, 90, 7, 90, 13, 92, 13);
-    wire(g, x, y, 30, 53, 30, 37, 36, 37);
-    wire(g, x, y, 90, 53, 90, 37, 92, 37);
-    wire(g, x, y, 66, 19, 68, 19, 68, 11, 50, 11, 50, 7);
-    wire(g, x, y, 66, 43, 68, 43, 68, 51, 50, 51, 50, 53);
-    wire(g, x, y, 118, 19, 120, 19, 120, 11, 110, 11, 110, 7);
-    wire(g, x, y, 118, 43, 120, 43, 120, 51, 110, 51, 110, 53);
-    wire(g, x, y, 48, 15, 56, 15);
-    wire(g, x, y, 46, 23, 56, 23);
-    wire(g, x, y, 48, 39, 56, 39);
-    wire(g, x, y, 46, 47, 56, 47);
-    wire(g, x, y, 104, 15, 108, 15);
-    wire(g, x, y, 102, 23, 108, 23);
-    wire(g, x, y, 104, 39, 108, 39);
-    wire(g, x, y, 102, 47, 108, 47);
+    wire(g, x, y, 30, 7, 30, 12, 36, 12);
+    wire(g, x, y, 90, 7, 90, 12, 92, 12);
+    wire(g, x, y, 30, 53, 30, 36, 36, 36);
+    wire(g, x, y, 90, 53, 90, 36, 92, 36);
+    wire(g, x, y, 66, 20, 68, 20, 68, 8, 50, 8, 50, 7);
+    wire(g, x, y, 66, 43, 68, 43, 68, 52, 50, 52, 50, 53);
+    wire(g, x, y, 118, 20, 120, 20, 120, 8, 110, 8, 110, 7);
+    wire(g, x, y, 118, 43, 120, 43, 120, 52, 110, 52, 110, 53);
+    wire(g, x, y, 48, 14, 56, 14);
+    wire(g, x, y, 48, 24, 56, 24);
+    wire(g, x, y, 48, 38, 56, 38);
+    wire(g, x, y, 48, 47, 56, 47);
+    wire(g, x, y, 104, 14, 108, 14);
+    wire(g, x, y, 104, 24, 108, 24);
+    wire(g, x, y, 104, 38, 108, 38);
+    wire(g, x, y, 104, 47, 108, 47);
     wire(g, x, y, 130, 7, 130, 11);
-    wire(g, x, y, 130, 23, 130, 28, 24, 28);
-    wire(g, x, y, 24, 17, 24, 41);
-    wire(g, x, y, 24, 17, 36, 17);
-    wire(g, x, y, 24, 41, 36, 41);
-    wire(g, x, y, 84, 17, 84, 41);
-    wire(g, x, y, 84, 17, 92, 17);
-    wire(g, x, y, 84, 41, 92, 41);
+    // /B from pin 8. The two distribution lines are a pitch of 3 apart.
+    wire(g, x, y, 130, 22, 130, 30, 24, 30);
+    wire(g, x, y, 24, 16, 24, 40);
+    wire(g, x, y, 24, 16, 36, 16);
+    wire(g, x, y, 24, 40, 36, 40);
+    wire(g, x, y, 84, 16, 84, 40);
+    wire(g, x, y, 84, 16, 92, 16);
+    wire(g, x, y, 84, 40, 92, 40);
     wire(g, x, y, 10, 53, 10, 49);
-    wire(g, x, y, 10, 37, 10, 33, 78, 33);
-    wire(g, x, y, 20, 23, 36, 23);
+    // /C from pin 1, one step below /B.
+    wire(g, x, y, 10, 38, 10, 33, 78, 33);
+    wire(g, x, y, 20, 24, 36, 24);
     wire(g, x, y, 20, 47, 36, 47);
-    wire(g, x, y, 20, 23, 20, 47);
-    wire(g, x, y, 78, 23, 78, 47);
-    wire(g, x, y, 78, 23, 92, 23);
+    wire(g, x, y, 20, 24, 20, 47);
+    wire(g, x, y, 78, 24, 78, 47);
+    wire(g, x, y, 78, 24, 92, 24);
     wire(g, x, y, 78, 47, 92, 47);
 
-    join(g, x, y, 24, 28);
-    join(g, x, y, 84, 28);
+    join(g, x, y, 24, 30);
+    join(g, x, y, 84, 30);
     join(g, x, y, 20, 33);
     join(g, x, y, 78, 33);
   }
 
   private static void drawNand(Graphics g, int x, int y, int left, int top, int width, int height) {
-    final var originX = x + left;
-    final var originY = y + top;
-    drawAndBody(g, originX, originY, width, height);
-    bubble(g, originX + width, originY + height / 2, true);
+    final var midY = y + top + height / 2;
+    final var face = x + left + width;
+    IecDiagram.and(g, face + IecDiagram.MARK / 2, midY, width + IecDiagram.MARK / 2, height, Direction.EAST, true);
   }
 
+  /** Same rectangle as {@link #drawNand}: the bubble sits outside the given width. */
   private static void drawNot(Graphics g, int x, int y, int left, int top, int width, int height) {
-    final var originX = x + left;
-    final var originY = y + top;
-    final var midY = originY + height / 2;
-    final var face = originX + width;
-    final var tip = face - 2;
-    drawBevelPolygon(
-        g,
-        new int[] {originX, tip, originX},
-        new int[] {originY, midY, originY + height});
-    bubble(g, tip, midY, true);
+    final var midY = y + top + height / 2;
+    final var face = x + left + width;
+    IecDiagram.inverter(
+        g, face + IecDiagram.MARK / 2, midY, width + IecDiagram.MARK / 2, height, Direction.EAST);
   }
 
-  /** Inverter on a bottom pin: flat base below, sharp tip and bubble upward. */
+  /** Inverter on a bottom pin: output and bubble point up. */
   private static void drawNotUp(Graphics g, int x, int y, int left, int top, int width, int height) {
-    final var originX = x + left;
-    final var originY = y + top;
-    final var midX = originX + width / 2;
-    final var base = originY + height;
-    drawBevelPolygon(
-        g,
-        new int[] {originX, midX, originX + width},
-        new int[] {base, originY, base});
-    g.drawOval(midX - 1, originY - 2, 2, 2);
+    final var midX = x + left + width / 2;
+    IecDiagram.inverter(g, midX, y + top, height, width, Direction.NORTH);
   }
 
-  /** Inverter under a top pin: flat base on top, sharp tip and bubble downward. */
+  /** Inverter under a top pin: output and bubble point down. */
   private static void drawNotDown(Graphics g, int x, int y, int left, int top, int width, int height) {
-    final var originX = x + left;
-    final var originY = y + top;
-    final var midX = originX + width / 2;
-    final var face = originY + height;
-    drawBevelPolygon(
-        g,
-        new int[] {originX, midX, originX + width},
-        new int[] {originY, face, originY});
-    g.drawOval(midX - 1, face, 2, 2);
+    final var midX = x + left + width / 2;
+    IecDiagram.inverter(g, midX, y + top + height, height, width, Direction.SOUTH);
   }
 
-  /** OR body plus the extra input curve. The tip is the right edge of the box. */
+  /** XOR. The output point is the right edge of the old box. */
   private static void drawXor(Graphics g, int x, int y, int left, int top, int width, int height) {
-    final var x0 = x + left;
-    final var y0 = y + top;
-    final var x2 = x0 + width;
-    final var y1 = y0 + height;
-    final var mid = y0 + height / 2;
-    final var shield = Math.min(3, Math.max(2, width / 4));
-    final var x1 = x0 + shield;
-    final var span = Math.max(1, x2 - x1);
-    final var path = new GeneralPath();
-    path.moveTo(x2, mid);
-    path.quadTo(x1 + 2 * span / 3, y0, x1, y0);
-    path.quadTo(x1 + span / 3, mid, x1, y1);
-    path.quadTo(x1 + 2 * span / 3, y1, x2, mid);
-    path.closePath();
-    path.moveTo(x0, y0);
-    path.quadTo(x0 + Math.max(2, span / 3), mid, x0, y1);
-    ((Graphics2D) g).draw(path);
-  }
-
-  private static void drawAndBody(Graphics g, int left, int top, int width, int height) {
-    final var face = left + width;
-    final var nose = face - 1;
-    final var bottom = top + height;
-    final var radius = Math.min(height / 2, Math.max(1, nose - left));
-    g.drawLine(left, top, left, bottom);
-    if (radius == height / 2) {
-      final var chord = nose - radius;
-      g.drawLine(left, top, chord, top);
-      g.drawLine(left, bottom, chord, bottom);
-      g.drawArc(nose - 2 * radius, top, 2 * radius, height, -90, 180);
-      return;
-    }
-    final var arcTop = top + (height - 2 * radius) / 2;
-    g.drawLine(left, top, nose, top);
-    g.drawLine(nose, top, nose, arcTop);
-    g.drawArc(nose - 2 * radius, arcTop, 2 * radius, 2 * radius, -90, 180);
-    g.drawLine(nose, arcTop + 2 * radius, nose, bottom);
-    g.drawLine(left, bottom, nose, bottom);
-  }
-
-  /** Triangle without a miter spike: the default join extends an acute tip into the bubble. */
-  private static void drawBevelPolygon(Graphics g, int[] xs, int[] ys) {
-    final var g2 = (Graphics2D) g;
-    final var previous = g2.getStroke();
-    g2.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL));
-    g2.drawPolygon(xs, ys, xs.length);
-    g2.setStroke(previous);
-  }
-
-  /** Even 2×2 bubble outside a vertical face, centered on {@code axisY} and touching the face. */
-  private static void bubble(Graphics g, int faceX, int axisY, boolean toTheRight) {
-    g.drawOval(toTheRight ? faceX : faceX - 2, axisY - 1, 2, 2);
+    final var midY = y + top + height / 2;
+    IecDiagram.xor(g, x + left + width, midY, width, height, Direction.EAST, false);
   }
 
   private static void wire(Graphics g, int x, int y, int... pts) {
-    for (var i = 0; i < pts.length - 2; i += 2) {
-      g.drawLine(x + pts[i], y + pts[i + 1], x + pts[i + 2], y + pts[i + 3]);
+    final var points = new int[pts.length];
+    for (var i = 0; i < pts.length; i += 2) {
+      points[i] = x + pts[i];
+      points[i + 1] = y + pts[i + 1];
     }
+    IecDiagram.wire(g, points);
   }
 
   private static void join(Graphics g, int x, int y, int px, int py) {
-    g.fillOval(x + px - 1, y + py - 1, 2, 2);
+    IecDiagram.node(g, x + px, y + py);
   }
 
   @Override

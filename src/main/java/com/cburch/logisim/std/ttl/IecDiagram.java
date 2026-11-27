@@ -10,6 +10,7 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.Direction;
+import java.awt.BasicStroke;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -27,7 +28,13 @@ import java.awt.geom.Rectangle2D;
  */
 final class IecDiagram {
   /** Diameter of a negation bubble and of a junction dot. */
-  static final int MARK = 4;
+  static final int MARK = 2;
+
+  /** How far a bus runs past its outermost tap, so the thick stroke covers the joint. */
+  static final int BUS_OVERHANG = 1;
+
+  /** Length of each axis of a 45° entry onto a bus. */
+  static final int BUS_TAP = 4;
 
   /**
    * Input pitch of a narrow gate. This is the 10px canvas grid used by {@code AbstractGate} when
@@ -72,6 +79,48 @@ final class IecDiagram {
   }
 
   /**
+   * Shaped buffer triangle. {@code (outX, outY)} is the tip. {@code depth} runs back to the base
+   * and {@code halfHeight} is half the base. The sides are straight, so a wire can stop on a slant.
+   */
+  static void triangle(Graphics g, int outX, int outY, int depth, int halfHeight, Direction output) {
+    if (!(g instanceof Graphics2D g2) || depth <= 0 || halfHeight <= 0 || output == null) return;
+    inOutputFrame(
+        g2,
+        outX,
+        outY,
+        output,
+        () -> g2.drawPolygon(new int[] {0, -depth, -depth}, new int[] {0, -halfHeight, halfHeight}, 3));
+  }
+
+  /**
+   * Triangle buffer. The tip is the output, and the base is the data input. The control lead
+   * leaves the middle of one slant — not the base and not the tip — and ends at local
+   * {@code (-depth/2, ±span/2)}. {@code controlPositive} selects the local +Y slant; otherwise
+   * the lead is on the local −Y slant. The caller stops the enable wire on that end.
+   */
+  static void controlledBuffer(
+      Graphics g,
+      int outX,
+      int outY,
+      int depth,
+      int span,
+      Direction output,
+      boolean controlPositive) {
+    if (!(g instanceof Graphics2D g2) || depth <= 0 || span <= 0 || output == null) return;
+    final var half = span / 2;
+    final var sign = controlPositive ? 1 : -1;
+    inOutputFrame(
+        g2,
+        outX,
+        outY,
+        output,
+        () -> {
+          g2.drawPolygon(new int[] {0, -depth, -depth}, new int[] {0, -half, half}, 3);
+          g2.drawLine(-depth / 2, sign * half / 2, -depth / 2, sign * half);
+        });
+  }
+
+  /**
    * Y of input {@code index} on the narrow grid, relative to the output axis. An even count skips
    * the center: two inputs are at −10 and +10, three at −10, 0 and +10, four at −20, −10, +10 and
    * +20.
@@ -109,6 +158,52 @@ final class IecDiagram {
   }
 
   /**
+   * Orthogonal bus through the given points. Same path as {@link #wire}, drawn two pixels wide.
+   * One call is one bus, so a corner stays joined. Extend the run {@link #BUS_OVERHANG} past an
+   * outermost tap. A thin wire meets the bus through {@link #busTap}, not at a right angle.
+   */
+  static void bus(Graphics g, int... points) {
+    if (!(g instanceof Graphics2D g2)) {
+      wire(g, points);
+      return;
+    }
+    final var previous = g2.getStroke();
+    g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+    try {
+      wire(g2, points);
+    } finally {
+      g2.setStroke(previous);
+    }
+  }
+
+  /**
+   * 45° entry onto a bus. {@code (x, y)} is the point on the bus axis, and {@code from} points
+   * from that point toward the incoming wire. The diagonal moves {@link #BUS_TAP} along {@code
+   * from} and the same distance clockwise. The returned point is the outer end, where the thin
+   * orthogonal wire stops.
+   */
+  static int[] busTap(Graphics g, int x, int y, Direction from) {
+    if (from == null) return new int[] {x, y};
+    final var across = from.getRight();
+    final var endX = x + stepX(from) * BUS_TAP + stepX(across) * BUS_TAP;
+    final var endY = y + stepY(from) * BUS_TAP + stepY(across) * BUS_TAP;
+    wire(g, x, y, endX, endY);
+    return new int[] {endX, endY};
+  }
+
+  private static int stepX(Direction direction) {
+    if (direction == Direction.EAST) return 1;
+    if (direction == Direction.WEST) return -1;
+    return 0;
+  }
+
+  private static int stepY(Direction direction) {
+    if (direction == Direction.SOUTH) return 1;
+    if (direction == Direction.NORTH) return -1;
+    return 0;
+  }
+
+  /**
    * Open-collector diamond. {@code (x, y)} is the point where the wire meets the mark, and the
    * diamond extends in {@code output}.
    */
@@ -128,11 +223,20 @@ final class IecDiagram {
   }
 
   /**
-   * IEC dynamic (edge-triggered) input. {@code (x, y)} is the middle of the block edge, and {@code
-   * into} points from that edge into the block. The triangle sits on the edge.
+   * IEC dynamic (edge-triggered) input. {@code (x, y)} is the middle of a block edge, and {@code
+   * into} points from that edge into the block. The triangle sits on the edge. Only the clock
+   * wire ends on this point.
    */
   static void dynamicInput(Graphics g, int x, int y, Direction into) {
     inOutputFrame(g, x, y, into, () -> paintDynamicInput((Graphics2D) g));
+  }
+
+  /**
+   * Pulse shelf drawn inside a monostable. The low shelves sit on {@code baseline}; the high
+   * shelf is {@code top}.
+   */
+  static void pulse(Graphics g, int left, int rise, int fall, int right, int baseline, int top) {
+    wire(g, left, baseline, rise, baseline, rise, top, fall, top, fall, baseline, right, baseline);
   }
 
   private static void gate(
@@ -179,7 +283,7 @@ final class IecDiagram {
   }
 
   private static void paintDynamicInput(Graphics2D g) {
-    g.drawPolygon(new int[] {0, 5, 0}, new int[] {-4, 0, 4}, 3);
+    g.drawPolygon(new int[] {0, 3, 0}, new int[] {-2, 0, 2}, 3);
   }
 
   /**
@@ -192,7 +296,7 @@ final class IecDiagram {
     final var pad = Math.min(1, Math.min(boxWidth, boxHeight) / 4);
     final var maxWidth = Math.max(1, boxWidth - pad * 2);
     final var maxHeight = Math.max(1, boxHeight - pad * 2);
-    var size = Math.min(boxWidth, boxHeight) * 0.72f;
+    var size = Math.min(boxWidth, boxHeight) * 0.72f + 2f;
     var font = g.getFont().deriveFont(Font.PLAIN, Math.max(size, 1f));
     var ink = visualBounds(font, label);
     while ((ink.getWidth() > maxWidth || ink.getHeight() > maxHeight) && size > MIN_QUALIFIER_SIZE) {

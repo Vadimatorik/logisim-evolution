@@ -12,6 +12,7 @@ package com.cburch.logisim.std.ttl;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
+import java.awt.Graphics;
 
 public class Ttl7442 extends AbstractTtlGate {
   /**
@@ -45,45 +46,27 @@ public class Ttl7442 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
     final var g = painter.getGraphics();
-    g.drawRect(x + 18, y + 10, 84, 18);
-    var mask = 1;
-    for (int i = 0; i < 10; i++) {
-      g.drawOval(x + 22 + i * 8, y + 28, 4, 4);
-      g.drawLine(
-          x + 24 + i * 8,
-          y + 32,
-          x + 24 + i * 8,
-          y + height - AbstractTtlGate.PIN_HEIGHT - (i + 1) * 2);
-      g.drawString(Integer.toString(i), x + 22 + i * 8, y + 26);
-      if (i < 4) {
-        g.drawString(Integer.toString(mask), x + 27 + i * 20, y + 16);
-        mask <<= 1;
-        g.drawLine(x + 30 + i * 20, y + AbstractTtlGate.PIN_HEIGHT, x + 30 + i * 20, y + 10);
-      }
-      if (i < 7) {
-        g.drawLine(
-            x + 10 + i * 20,
-            y + height - AbstractTtlGate.PIN_HEIGHT,
-            x + 10 + i * 20,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (i + 1) * 2);
-        g.drawLine(
-            x + 10 + i * 20,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (i + 1) * 2,
-            x + 24 + i * 8,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (i + 1) * 2);
-      } else {
-        int j = i == 7 ? 9 : i == 9 ? 7 : 8;
-        g.drawLine(
-            x + i * 20 - 30,
-            y + AbstractTtlGate.PIN_HEIGHT,
-            x + i * 20 - 30,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (j + 1) * 2);
-        g.drawLine(
-            x + i * 20 - 30,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (j + 1) * 2,
-            x + 24 + j * 8,
-            y + height - AbstractTtlGate.PIN_HEIGHT - (j + 1) * 2);
-      }
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    IecDiagram.block(g, x + 40, y + 22, 80, 16, "DEC");
+    // A B C D enter the bottom of the block. A is pin 15, B pin 14, C pin 13, D pin 12.
+    final int[] address = {x + 30, x + 50, x + 70, x + 90};
+    for (var i = 0; i < address.length; i++) {
+      final var into = x + 52 + i * 16;
+      IecDiagram.wire(g, address[i], bottom, address[i], y + 42, into, y + 42, into, y + 38);
+    }
+    // O0..O6 leave the top, O7..O9 the bottom, each active low.
+    final int[] topOut = {x + 10, x + 30, x + 50, x + 70, x + 90, x + 110, x + 130};
+    for (var i = 0; i < topOut.length; i++) {
+      final var from = x + 48 + i * 10;
+      IecDiagram.bubble(g, from, y + 22 - IecDiagram.MARK / 2);
+      IecDiagram.wire(g, from, y + 22 - IecDiagram.MARK, from, y + 16, topOut[i], y + 16, topOut[i], top);
+    }
+    final int[] botOut = {x + 150, x + 130, x + 110};
+    for (var i = 0; i < botOut.length; i++) {
+      final var from = x + 56 + i * 16;
+      IecDiagram.bubble(g, from, y + 38 + IecDiagram.MARK / 2);
+      IecDiagram.wire(g, from, y + 38 + IecDiagram.MARK, from, y + 46, botOut[i], y + 46, botOut[i], bottom);
     }
   }
 

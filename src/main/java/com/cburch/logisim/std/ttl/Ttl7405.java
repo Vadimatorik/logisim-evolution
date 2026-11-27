@@ -49,25 +49,28 @@ public class Ttl7405 extends AbstractTtlGate {
   public static final int PORT_INDEX_6A = 11;
 
   /**
-   * Distance from the inverter output point back to its input side. The input and output pins are
-   * 20 pixels apart, so the body leaves room for a horizontal input lead. The open-collector diamond
-   * sits to the right of the output pin.
+   * Distance from the inverter output point back to its input side. Fixed for this package: the
+   * body does not grow with the chip.
    */
-  static final int GATE_DEPTH = 6;
+  static final int GATE_DEPTH = 10;
 
-  /** Length of the inverter's input side. */
-  static final int GATE_SPAN = 12;
+  /** Length of the inverter's input side. Fixed, like {@link #GATE_DEPTH}. */
+  static final int GATE_SPAN = 16;
 
   private static final int DELAY = 1;
   private static final int INPUT_PIN_X = 10;
   private static final int OUTPUT_PIN_X = 30;
   /** Horizontal run from the input pin column to the left side of the rectangle. */
-  private static final int INPUT_LEAD = 3;
-  private static final int OUTPUT_X = INPUT_PIN_X + INPUT_LEAD + GATE_DEPTH;
-  /** Output wire meets the bubble here, on its outside edge. */
-  private static final int BUBBLE_EDGE_X = OUTPUT_X + IecDiagram.MARK / 2;
-  /** Left tip of the open-collector diamond. Ten pixels clear of the output-pin column. */
-  private static final int COLLECTOR_X = OUTPUT_PIN_X + 10;
+  private static final int INPUT_LEAD = 4;
+  /** Gap from the outside of the bubble to the output-pin column. The wire stops here. */
+  private static final int OUTPUT_STUB = 4;
+  private static final int BUBBLE_EDGE_X = OUTPUT_PIN_X - OUTPUT_STUB;
+  private static final int OUTPUT_X = BUBBLE_EDGE_X - IecDiagram.MARK / 2;
+  /**
+   * Left tip of the diamond, just to the right of the bend. No wire is drawn out to it. Two pixels
+   * closer than the pin pitch keeps the rightmost diamond off the package edge.
+   */
+  private static final int COLLECTOR_X = OUTPUT_PIN_X + 2;
   private static final int OUTPUT_Y_UPPER = 20;
   private static final int OUTPUT_Y_LOWER = 40;
   private static final byte PIN_COUNT = 14;
@@ -107,7 +110,6 @@ public class Ttl7405 extends AbstractTtlGate {
     IecDiagram.inverter(g, outputX, yOutput, GATE_DEPTH, GATE_SPAN, Direction.EAST);
     IecDiagram.wire(
         g, x + BUBBLE_EDGE_X, yOutput, x + OUTPUT_PIN_X, yOutput, x + OUTPUT_PIN_X, pinY);
-    IecDiagram.wire(g, x + OUTPUT_PIN_X, yOutput, x + COLLECTOR_X, yOutput);
     IecDiagram.openCollector(g, x + COLLECTOR_X, yOutput, Direction.EAST);
   }
 

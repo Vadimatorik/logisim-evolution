@@ -19,6 +19,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.util.LineBuffer;
@@ -60,12 +61,13 @@ public class Ttl7434 extends AbstractTtlGate {
   public void paintInternal(
       InstancePainter painter, int x, int y, int height, boolean isUpOriented) {
     final var g = painter.getGraphics();
-    final var portWidth = 16;
-    final var portHeight = 6;
-    final var yOutput = y + (isUpOriented ? 20 : 40);
-    Drawgates.paintBuffer(g, x + 30, yOutput, portWidth, portHeight);
-    Drawgates.paintOutputgate(g, x + 30, y, x + 26, yOutput, isUpOriented, height);
-    Drawgates.paintSingleInputgate(g, x + 10, y, x + 30 - portWidth, yOutput, isUpOriented, height);
+    final var yOut = y + (isUpOriented ? 20 : 40);
+    final var pinY = y + (isUpOriented ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
+    final var outPin = x + 30;
+    final var depth = 12;
+    IecDiagram.buffer(g, outPin, yOut, depth, 12, Direction.EAST);
+    IecDiagram.wire(g, x + 10, pinY, x + 10, yOut, outPin - depth, yOut);
+    IecDiagram.wire(g, outPin, yOut, outPin, pinY);
   }
 
   @Override

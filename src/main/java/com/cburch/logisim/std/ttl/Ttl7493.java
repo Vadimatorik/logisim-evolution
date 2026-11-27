@@ -10,14 +10,13 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
 
 public class Ttl7493 extends AbstractTtlGate {
@@ -80,87 +79,83 @@ public class Ttl7493 extends AbstractTtlGate {
   private static void drawStructure(Graphics g, int x, int y, int height) {
     final var pinTop = y + PIN_HEIGHT;
     final var pinBottom = y + height - PIN_HEIGHT;
-    final var previousFont = g.getFont();
-    // Dialog 5 keeps each name inside its block and clear of the clock wedge.
-    g.setFont(new Font(Font.DIALOG, Font.PLAIN, 5));
-    stage(g, x + 20, y + 22, 8, "A");
-    stage(g, x + 40, y + 22, 10, "D");
-    stage(g, x + 98, y + 22, 8, "B");
-    stage(g, x + 116, y + 22, 8, "C");
-    Drawgates.paintAnd(g, x + 88, y + 34, 8, 8, false);
-    g.setFont(previousFont);
+    final var stageTop = y + 19;
+    final var stageH = 14;
+    final var stageW = 12;
+    final var aLeft = x + 22;
+    final var dLeft = x + 40;
+    final var bLeft = x + 86;
+    final var cLeft = x + 108;
+    final var aRight = aLeft + stageW;
+    final var dRight = dLeft + stageW;
+    final var bRight = bLeft + stageW;
+    final var cRight = cLeft + stageW;
+    stage(g, aLeft, stageTop, stageW, stageH, "A");
+    stage(g, dLeft, stageTop, stageW, stageH, "D");
+    stage(g, bLeft, stageTop, stageW, stageH, "B");
+    stage(g, cLeft, stageTop, stageW, stageH, "C");
 
-    // Each clock enters the left edge. The wire stops on the far side of the bubble.
-    bubble(g, x + 19, y + 26);
-    bubble(g, x + 39, y + 26);
-    bubble(g, x + 97, y + 26);
-    bubble(g, x + 115, y + 26);
-    wire(g, x + 10, pinTop, x + 10, y + 26, x + 18, y + 26);
-    // CKB shares the pin column with CKA and keeps a gap before it.
-    wire(g, x + 10, pinBottom, x + 10, y + 31, x + 14, y + 31, x + 14, y + 15);
-    wire(g, x + 14, y + 15, x + 78, y + 15, x + 78, y + 26, x + 96, y + 26);
+    // Clock and reset share the left face. Q leaves the right face, so the top and bottom stay clear.
+    final var clockY = stageTop + 4;
+    final var resetY = stageTop + 11;
+    final var qRail = y + 11;
+    final var clockRail = y + 13;
+    // Right-hand Q leads and the QC return stay below the GND label.
+    final var qLow = y + 15;
+    final var returnRail = y + 17;
+    final var resetRail = stageTop + stageH + 4;
+    clockBubble(g, aLeft, clockY);
+    clockBubble(g, dLeft, clockY);
+    clockBubble(g, bLeft, clockY);
+    clockBubble(g, cLeft, clockY);
 
-    // Q leaves the right edge and steps aside before rising, so it does not ride the outline.
-    wire(g, x + 28, y + 30, x + 32, y + 30, x + 32, y + 11, x + 50, y + 11, x + 50, pinTop);
-    wire(g, x + 50, y + 30, x + 56, y + 30, x + 56, y + 11, x + 70, y + 11, x + 70, pinTop);
-    wire(g, x + 106, y + 30, x + 110, y + 30, x + 110, pinTop);
-    wire(g, x + 110, y + 26, x + 114, y + 26);
-    node(g, x + 110, y + 26);
-    wire(g, x + 124, y + 30, x + 130, y + 30, x + 130, pinTop);
-    // QC returns above the stages to D's left clock.
-    wire(g, x + 36, y + 19, x + 130, y + 19);
-    wire(g, x + 36, y + 19, x + 36, y + 26, x + 38, y + 26);
-    node(g, x + 130, y + 19);
+    IecDiagram.wire(g, x + 10, pinTop, x + 10, clockY, aLeft - IecDiagram.MARK, clockY);
+    // CKB leaves the shared pin column before it climbs to the rail above the stages.
+    IecDiagram.wire(g, x + 10, pinBottom, x + 10, y + 42, x + 14, y + 42, x + 14, clockRail);
+    IecDiagram.wire(g, x + 14, clockRail, x + 80, clockRail, x + 80, clockY, bLeft - IecDiagram.MARK, clockY);
 
-    // R0(1) is the farther pin, so its vertical stays left of R0(2).
-    wire(g, x + 30, pinBottom, x + 30, y + 45, x + 70, y + 45, x + 70, y + 32, x + 80, y + 32);
-    wire(g, x + 50, pinBottom, x + 50, y + 49, x + 74, y + 49, x + 74, y + 36, x + 80, y + 36);
-    // One straight reset from the AND output into B. The bus dot sits on that line.
-    wire(g, x + 88, y + 34, x + 98, y + 34);
-    wire(g, x + 94, y + 34, x + 94, y + 41);
-    wire(g, x + 16, y + 41, x + 113, y + 41);
-    wire(g, x + 16, y + 41, x + 16, y + 34, x + 20, y + 34);
-    wire(g, x + 36, y + 41, x + 36, y + 34, x + 40, y + 34);
-    wire(g, x + 113, y + 41, x + 113, y + 34, x + 116, y + 34);
-    node(g, x + 36, y + 41);
-    node(g, x + 94, y + 34);
-    node(g, x + 94, y + 41);
+    // Each Q runs right, then up. QA and QD use the high rail; QB and QC stay under GND.
+    final var aStub = aRight + 3;
+    IecDiagram.wire(g, aRight, clockY, aStub, clockY, aStub, qRail, x + 50, qRail, x + 50, pinTop);
+    final var dStub = dRight + 6;
+    IecDiagram.wire(g, dRight, clockY, dStub, clockY, dStub, qRail, x + 70, qRail, x + 70, pinTop);
+    final var bTap = bRight + 4;
+    IecDiagram.wire(g, bRight, clockY, cLeft - IecDiagram.MARK, clockY);
+    IecDiagram.node(g, bTap, clockY);
+    IecDiagram.wire(g, bTap, clockY, bTap, qLow, x + 110, qLow, x + 110, pinTop);
+    final var cStub = cRight + 4;
+    IecDiagram.wire(g, cRight, clockY, cStub, clockY, cStub, qLow, x + 130, qLow, x + 130, pinTop);
+    IecDiagram.node(g, cStub, returnRail);
+    // QC returns along the top of the stages and drops onto D's clock bubble.
+    IecDiagram.wire(
+        g, cStub, returnRail, dLeft - IecDiagram.MARK, returnRail, dLeft - IecDiagram.MARK, clockY);
+
+    final var andOutX = x + 72;
+    final var andOutY = y + 45;
+    final var andLeft = andOutX - 12;
+    IecDiagram.and(g, andOutX, andOutY, 12, 10, Direction.EAST, false);
+    IecDiagram.wire(g, x + 30, pinBottom, x + 30, andOutY - 2, andLeft, andOutY - 2);
+    IecDiagram.wire(g, x + 50, pinBottom, x + 50, andOutY + 2, andLeft, andOutY + 2);
+    // Reset rail under the stages. Each stage takes it on the left face, below the clock.
+    final var resetJoin = andOutX + 4;
+    IecDiagram.wire(g, andOutX, andOutY, resetJoin, andOutY, resetJoin, resetRail);
+    IecDiagram.wire(g, x + 16, resetRail, x + 104, resetRail);
+    IecDiagram.node(g, resetJoin, resetRail);
+    IecDiagram.wire(g, x + 16, resetRail, x + 16, resetY, aLeft, resetY);
+    IecDiagram.wire(g, x + 36, resetRail, x + 36, resetY, dLeft, resetY);
+    IecDiagram.wire(g, x + 78, resetRail, x + 78, resetY, bLeft, resetY);
+    IecDiagram.wire(g, x + 104, resetRail, x + 104, resetY, cLeft, resetY);
   }
 
-  /** One toggle stage. Clock and reset are on the left; the name is the block center. */
-  private static void stage(Graphics g, int left, int top, int width, String name) {
-    g.drawRect(left, top, width, 16);
-    clockLeft(g, left, top + 4);
-    GraphicsUtil.drawText(
-        g,
-        name,
-        left + width / 2,
-        top + 8,
-        GraphicsUtil.H_CENTER,
-        GraphicsUtil.V_CENTER_OVERALL);
+  /** One toggle stage. Clock is on the left; the name is the block center. */
+  private static void stage(Graphics g, int left, int top, int width, int stageH, String name) {
+    IecDiagram.block(g, left, top, width, stageH, name);
+    IecDiagram.dynamicInput(g, left, top + 4, Direction.EAST);
   }
 
-  /** Falling-edge mark on the left side. The point is inside; the bubble sits outside. */
-  private static void clockLeft(Graphics g, int edgeX, int midY) {
-    g.drawLine(edgeX, midY - 3, edgeX + 2, midY);
-    g.drawLine(edgeX, midY + 3, edgeX + 2, midY);
-  }
-
-  /** Active-low clock mark. Even 2×2 oval, center on the wire axis, touching the stage. */
-  private static void bubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
-  }
-
-  /** Junction of three branches. The oval center is the common point. */
-  private static void node(Graphics g, int centerX, int centerY) {
-    g.fillOval(centerX - 1, centerY - 1, 2, 2);
-  }
-
-  /** Orthogonal wire through the given points. */
-  private static void wire(Graphics g, int... points) {
-    for (var i = 2; i < points.length; i += 2) {
-      g.drawLine(points[i - 2], points[i - 1], points[i], points[i + 1]);
-    }
+  /** Falling-edge clock. The bubble center is outside the left edge; the wire stops on its far side. */
+  private static void clockBubble(Graphics g, int left, int clockY) {
+    IecDiagram.bubble(g, left - IecDiagram.MARK / 2, clockY);
   }
 
   private static TtlRegisterData getStateData(InstanceState state) {

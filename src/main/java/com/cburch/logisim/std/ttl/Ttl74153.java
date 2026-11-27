@@ -16,7 +16,6 @@ import com.cburch.logisim.instance.InstanceState;
 
 import java.awt.BasicStroke;
 import java.awt.Graphics2D;
-import java.awt.Polygon;
 
 /**
  * TTL 74x153: Dual 4-line to 1-line data selector
@@ -84,22 +83,14 @@ public class Ttl74153 extends AbstractTtlGate {
    *                  NORTH and SOUTH are supported.
    */
   private void drawMux(Graphics2D graphics, int x, int y, int top, int bottom, Direction direction) {
-    final var g =  (Graphics2D) graphics.create();
-    final var defStroke = g.getStroke();
+    final var g = (Graphics2D) graphics.create();
     final var metrics = g.getFontMetrics();
 
-    Polygon mux;
-
     if (direction == Direction.NORTH) {
-      mux = new Polygon(new int[] {x, x + 80, x + 74, x + 6}, new int[] {y, y, y - 18, y - 18}, 4);
+      IecDiagram.block(g, x, y - 18, 80, 18, "MUX");
     } else {
-      mux = new Polygon(new int[] {x, x + 80, x + 74, x + 6}, new int[] {y, y, y + 18, y + 18}, 4);
+      IecDiagram.block(g, x, y, 80, 18, "MUX");
     }
-
-    g.setStroke(new BasicStroke(2));
-    g.drawPolygon(mux);
-
-    g.setStroke(defStroke);
 
     var height = metrics.getAscent();
 
@@ -108,10 +99,10 @@ public class Ttl74153 extends AbstractTtlGate {
       var width = metrics.stringWidth(str);
 
       if (direction == Direction.NORTH) {
-        g.drawLine(x + 10 + i * 20, bottom - AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y + 1);
+        IecDiagram.wire(g, x + 10 + i * 20, bottom - AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y + 1);
         g.drawString(str, x + 10 + i * 20 - (width / 2), y - 1);
       } else {
-        g.drawLine(x + 10 + i * 20, top + AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y - 1);
+        IecDiagram.wire(g, x + 10 + i * 20, top + AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y - 1);
         g.drawString(str, x + 10 + i * 20 - (width / 2), y + height - 1);
       }
     }
@@ -119,13 +110,13 @@ public class Ttl74153 extends AbstractTtlGate {
     if (direction == Direction.NORTH) {
       g.drawString("S", x + 1 + (metrics.stringWidth("S") / 2), y - 8 + (height / 2));
       g.drawString("E", x + 3 + (metrics.stringWidth("E") / 2), y - 14 + (height / 2));
-      g.drawOval(x - 3 + (metrics.stringWidth("E") / 2), y - 18 + (height / 2), 4, 4);
-      g.drawLine(x + 40, y - 19, x + 40, y - 22);
+      IecDiagram.bubble(g, x - 3 + (metrics.stringWidth("E") / 2) + 2, y - 18 + (height / 2) + 2);
+      IecDiagram.wire(g, x + 40, y - 19, x + 40, y - 22);
     } else {
       g.drawString("S", x + 1 + (metrics.stringWidth("S") / 2), y + 2 + height);
       g.drawString("E", x + 3 + (metrics.stringWidth("E") / 2), y + 8 + height);
-      g.drawOval(x - 3 + (metrics.stringWidth("E") / 2), y + 18 - height, 4, 4);
-      g.drawLine(x + 40, y + 19, x + 40, y + 22);
+      IecDiagram.bubble(g, x - 3 + (metrics.stringWidth("E") / 2) + 2, y + 18 - height + 2);
+      IecDiagram.wire(g, x + 40, y + 19, x + 40, y + 22);
     }
   }
 
@@ -137,25 +128,25 @@ public class Ttl74153 extends AbstractTtlGate {
 
     drawMux(g, x + 40, y + 65, y, y + height, Direction.NORTH);
     // Y1
-    g.drawPolyline(new int[] {x + 80, x + 130, x + 130}, new int[] {y + height - 37, y + height - 37, y + height - AbstractTtlGate.PIN_HEIGHT}, 3);
+    IecDiagram.wire(g, x + 80, y + height - 37, x + 130, y + height - 37, x + 130, y + height - AbstractTtlGate.PIN_HEIGHT);
     // E1
-    g.drawPolyline(new int[] {x + 10, x + 10, x + 38}, new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 28, y + height - 28}, 3);
+    IecDiagram.wire(g, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + height - 28, x + 38, y + height - 28);
 
     drawMux(g, x + 60, y + 15, y, y + height, Direction.SOUTH);
     // Y2
-    g.drawPolyline(new int[] {x + 100, x + 150, x + 150}, new int[] {y + 37, y + 37, y + AbstractTtlGate.PIN_HEIGHT}, 3);
+    IecDiagram.wire(g, x + 100, y + 37, x + 150, y + 37, x + 150, y + AbstractTtlGate.PIN_HEIGHT);
     // E2
-    g.drawPolyline(new int[] {x + 30, x + 30, x + 58}, new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 28, y + 28}, 3);
+    IecDiagram.wire(g, x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 28, x + 58, y + 28);
 
     // Bus entries for S0, S1
-    g.drawPolyline(new int[] {x + 30, x + 30, x + 33}, new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 68, y + 65}, 3);
-    g.drawPolyline(new int[] {x + 50, x + 50, x + 53}, new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 12, y + 15}, 3);
+    IecDiagram.wire(g, x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 68, x + 33, y + 65);
+    IecDiagram.wire(g, x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 12, x + 53, y + 15);
 
     // S bus
     g.setStroke(new BasicStroke(2));
-    g.drawPolyline(new int[] {x + 33, x + 33, x + 53, x + 53}, new int[] {y + 65, y + 40, y + 40, y + 15}, 4);
-    g.drawLine(x + 33, y + height - 22, x + 41, y + height - 22);
-    g.drawLine(x + 53, y + 22, x + 61, y + 22);
+    IecDiagram.wire(g, x + 33, y + 65, x + 33, y + 40, x + 53, y + 40, x + 53, y + 15);
+    IecDiagram.wire(g, x + 33, y + height - 22, x + 41, y + height - 22);
+    IecDiagram.wire(g, x + 53, y + 22, x + 61, y + 22);
   }
 
   private record LogicScope(InstanceState state) {

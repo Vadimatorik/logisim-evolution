@@ -132,8 +132,8 @@ public class Ttl74595 extends AbstractTtlGate {
     final var storeBottom = y + 43;
     final var railY = y + 51;
 
-    g.drawRect(shiftLeft, shiftTop, 40, shiftBottom - shiftTop);
-    g.drawRect(storeLeft, storeTop, 130, storeBottom - storeTop);
+    IecDiagram.block(g, shiftLeft, shiftTop, 40, shiftBottom - shiftTop, "");
+    IecDiagram.block(g, storeLeft, storeTop, 130, storeBottom - storeTop, "");
     drawTriangle(g, x + 26, y + 27, x + 34, y + 27, x + 30, y + 23);
     drawTriangle(g, x + 143, y + 27, x + 149, y + 27, x + 146, y + 31);
     for (var px : new int[] {10, 30, 50, 70, 90, 110, 130}) {
@@ -157,7 +157,7 @@ public class Ttl74595 extends AbstractTtlGate {
     wire(g, x + 90, pinTop, x + 90, y + 13, x + 4, y + 13, x + 4, y + 39, storeLeft, y + 39);
     drawClockSide(g, storeLeft, y + 39);
     wire(g, x + 112, shiftBottom, x + 112, storeTop);
-    g.drawLine(x + 110, y + 26, x + 114, y + 28);
+    IecDiagram.wire(g, x + 110, y + 26, x + 114, y + 28);
 
     wire(g, x + 70, pinTop, x + 70, y + 9, x + 146, y + 9, x + 146, y + 25);
     drawBubble(g, x + 146, y + 26);
@@ -258,36 +258,34 @@ public class Ttl74595 extends AbstractTtlGate {
   /** Orthogonal wire through the given points. */
   private static void wire(Graphics g, int... points) {
     for (var i = 2; i < points.length; i += 2) {
-      g.drawLine(points[i - 2], points[i - 1], points[i], points[i + 1]);
+      IecDiagram.wire(g, points[i - 2], points[i - 1], points[i], points[i + 1]);
     }
   }
 
   /** Closed buffer or inverter triangle. */
   private static void drawTriangle(
       Graphics g, int x0, int y0, int x1, int y1, int x2, int y2) {
-    g.drawPolygon(new int[] {x0, x1, x2}, new int[] {y0, y1, y2}, 3);
+    IecDiagram.wire(g, x0, y0, x2, y2, x1, y1, x0, y0);
   }
 
   /** Active-low mark. Even 2×2 oval, center on the wire axis. */
   private static void drawBubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
+    IecDiagram.bubble(g, centerX - 1 + (2) / 2, centerY - 1 + (2) / 2);
   }
 
   /** Junction of three branches. The oval center is the common point. */
   private static void drawNode(Graphics g, int centerX, int centerY) {
-    g.fillOval(centerX - 1, centerY - 1, 2, 2);
+    IecDiagram.node(g, centerX - 1 + (2) / 2, centerY - 1 + (2) / 2);
   }
 
   /** Clock mark on the top edge. The point is inside the block. */
   private static void drawClockTop(Graphics g, int centerX, int edgeY) {
-    g.drawLine(centerX - 3, edgeY, centerX, edgeY + 4);
-    g.drawLine(centerX + 3, edgeY, centerX, edgeY + 4);
+    IecDiagram.dynamicInput(g, centerX, edgeY, com.cburch.logisim.data.Direction.SOUTH);
   }
 
   /** Clock mark on the left edge. The point is inside the block. */
   private static void drawClockSide(Graphics g, int edgeX, int centerY) {
-    g.drawLine(edgeX, centerY - 3, edgeX + 4, centerY);
-    g.drawLine(edgeX, centerY + 3, edgeX + 4, centerY);
+    IecDiagram.dynamicInput(g, edgeX, centerY, com.cburch.logisim.data.Direction.EAST);
   }
 
 }

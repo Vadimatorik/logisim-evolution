@@ -13,12 +13,7 @@ import com.cburch.logisim.data.BitWidth;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.util.GraphicsUtil;
-import java.awt.BasicStroke;
-import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.geom.Path2D;
 
 public class Ttl74283 extends AbstractTtlGate {
   /**
@@ -46,74 +41,66 @@ public class Ttl74283 extends AbstractTtlGate {
     super.paintBase(painter, false, false);
     final var top = y + PIN_HEIGHT;
     final var bottom = y + height - PIN_HEIGHT;
-    // Inputs A and B use the face toward the pins. Sums leave the bus face and
-    // run to the pins, so the cells can sit closer to the package edge.
-    g.drawRect(x + 52, y + 17, 16, 7);
-    g.drawRect(x + 92, y + 17, 16, 7);
-    g.drawRect(x + 32, y + 36, 16, 7);
-    g.drawRect(x + 72, y + 36, 16, 7);
-    g.drawRect(x + 112, y + 28, 16, 12);
-    final var previous = g.getFont();
-    g.setFont(new Font(Font.DIALOG, Font.PLAIN, 3));
-    label(g, "Σ3", x + 60, y + 20);
-    label(g, "Σ4", x + 100, y + 20);
-    label(g, "Σ2", x + 40, y + 39);
-    label(g, "Σ1", x + 80, y + 39);
-    label(g, "CLA", x + 120, y + 34);
-    g.setFont(previous);
+    // Two inputs on the pin face. Sum and carry leave the opposite face on those same x.
+    final var cellW = 16;
+    final var cellH = 7;
+    final var topRow = y + 17;
+    final var botRow = y + 36;
+    // Each adder sits on the center of its own pins: sum and the two operands.
+    final var s2 = x + 22;
+    final var s3 = x + 42;
+    final var s1 = x + 82;
+    final var s4 = x + 102;
+    IecDiagram.block(g, s3, topRow, cellW, cellH, "Σ3");
+    IecDiagram.block(g, s4, topRow, cellW, cellH, "Σ4");
+    IecDiagram.block(g, s2, botRow, cellW, cellH, "Σ2");
+    IecDiagram.block(g, s1, botRow, cellW, cellH, "Σ1");
+    IecDiagram.block(g, x + 112, y + 28, cellW, 12, "CLA");
 
-    bus(g, x + 46, y + 36, x + 46, y + 30, x + 112, y + 30);
-    wire(g, x + 54, y + 24, x + 54, y + 30);
-    wire(g, x + 94, y + 24, x + 94, y + 30);
-    wire(g, x + 86, y + 36, x + 86, y + 30);
+    final var busY = y + 30;
+    final var s2InL = s2 + 4;
+    final var s2InR = s2 + 12;
+    final var s1InL = s1 + 4;
+    final var s1InR = s1 + 12;
+    final var s3InL = s3 + 4;
+    final var s3InR = s3 + 12;
+    final var s4InL = s4 + 4;
+    final var s4InR = s4 + 12;
+    IecDiagram.bus(g, s2InR - IecDiagram.BUS_OVERHANG, busY, x + 112, busY);
+    IecDiagram.bus(g, s2InR, botRow, s2InR, busY);
+    IecDiagram.bus(g, s3InL, topRow + cellH, s3InL, busY);
+    IecDiagram.bus(g, s1InR, botRow, s1InR, busY);
+    IecDiagram.bus(g, s4InL, topRow + cellH, s4InL, busY);
 
-    wire(g, x + 30, top, x + 30, y + 15, x + 56, y + 15, x + 56, y + 17);
-    wire(g, x + 50, top, x + 50, y + 11, x + 64, y + 11, x + 64, y + 17);
-    wire(g, x + 70, top, x + 70, y + 26, x + 66, y + 26, x + 66, y + 24);
+    // Same elbow on every input: pin, near or far lane, across, into the pin face.
+    final var topNear = top + 4;
+    final var topFar = top + 7;
+    final var botNear = bottom - 4;
+    final var botFar = bottom - 7;
+    final var sumLane = y + 33;
+    final var sumDrop = y + 26;
+    wireInput(g, x + 30, bottom, botFar, s2InL, botRow + cellH);
+    wireInput(g, x + 50, bottom, botNear, s2InR, botRow + cellH);
+    IecDiagram.wire(g, s2InL, botRow, s2InL, sumLane, x + 10, sumLane, x + 10, bottom);
+    wireInput(g, x + 90, bottom, botFar, s1InL, botRow + cellH);
+    wireInput(g, x + 110, bottom, botNear, s1InR, botRow + cellH);
+    IecDiagram.wire(g, s1InL, botRow, s1InL, sumLane, x + 70, sumLane, x + 70, bottom);
 
-    wire(g, x + 90, top, x + 90, y + 11, x + 96, y + 11, x + 96, y + 17);
-    wire(g, x + 110, top, x + 110, y + 11, x + 104, y + 11, x + 104, y + 17);
-    wire(g, x + 130, top, x + 130, y + 26, x + 106, y + 26, x + 106, y + 24);
+    wireInput(g, x + 50, top, topNear, s3InR, topRow);
+    wireInput(g, x + 30, top, topFar, s3InL, topRow);
+    IecDiagram.wire(g, s3InR, topRow + cellH, s3InR, sumDrop, x + 70, sumDrop, x + 70, top);
+    wireInput(g, x + 90, top, topFar, s4InL, topRow);
+    wireInput(g, x + 110, top, topNear, s4InR, topRow);
+    IecDiagram.wire(g, s4InR, topRow + cellH, s4InR, sumDrop, x + 130, sumDrop, x + 130, top);
 
-    wire(g, x + 10, bottom, x + 10, y + 34, x + 34, y + 34, x + 34, y + 36);
-    wire(g, x + 30, bottom, x + 30, y + 49, x + 36, y + 49, x + 36, y + 43);
-    wire(g, x + 50, bottom, x + 50, y + 49, x + 44, y + 49, x + 44, y + 43);
-
-    wire(g, x + 70, bottom, x + 70, y + 34, x + 74, y + 34, x + 74, y + 36);
-    wire(g, x + 90, bottom, x + 90, y + 49, x + 76, y + 49, x + 76, y + 43);
-    wire(g, x + 110, bottom, x + 110, y + 45, x + 84, y + 45, x + 84, y + 43);
-
-    wire(g, x + 150, top, x + 150, y + 34, x + 128, y + 34);
-    wire(g, x + 130, bottom, x + 130, y + 42, x + 108, y + 42, x + 108, y + 38, x + 112, y + 38);
+    IecDiagram.wire(g, x + 150, top, x + 150, y + 34, x + 128, y + 34);
+    IecDiagram.wire(g, x + 130, bottom, x + 130, y + 44, x + 120, y + 44, x + 120, y + 40);
   }
 
-  /** Block caption whose bounds are centered on the block, not merely the anchor. */
-  private static void label(Graphics g, String text, int cx, int cy) {
-    GraphicsUtil.drawText(g, text, cx, cy, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-  }
-
-  /**
-   * Carry bus, including the corner at Σ2. One polyline so the thick stroke joins; separate butt
-   * ends would leave a gap.
-   */
-  private static void bus(Graphics g, int... points) {
-    final var g2 = (Graphics2D) g;
-    final var previous = g2.getStroke();
-    g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-    final var path = new Path2D.Float();
-    path.moveTo(points[0], points[1]);
-    for (var i = 2; i < points.length; i += 2) {
-      path.lineTo(points[i], points[i + 1]);
-    }
-    g2.draw(path);
-    g2.setStroke(previous);
-  }
-
-  /** Orthogonal wire through the given points. One call is one net. */
-  private static void wire(Graphics g, int... points) {
-    for (var i = 2; i < points.length; i += 2) {
-      g.drawLine(points[i - 2], points[i - 1], points[i], points[i + 1]);
-    }
+  /** Pin to a lane, across to the input, then into the block face. */
+  private static void wireInput(
+      Graphics g, int pinX, int pinY, int laneY, int inputX, int faceY) {
+    IecDiagram.wire(g, pinX, pinY, pinX, laneY, inputX, laneY, inputX, faceY);
   }
 
   @Override

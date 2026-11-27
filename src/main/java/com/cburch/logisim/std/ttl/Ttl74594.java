@@ -143,8 +143,8 @@ public class Ttl74594 extends AbstractTtlGate {
     final var storeClockX = pinX(x, 12);
     final var busX = shiftLeft + (shiftRight - shiftLeft) / 2;
 
-    g.drawRect(shiftLeft, shiftTop, shiftRight - shiftLeft, shiftBottom - shiftTop);
-    g.drawRect(storeLeft, storeTop, storeRight - storeLeft, storeBottom - storeTop);
+    IecDiagram.block(g, shiftLeft, shiftTop, shiftRight - shiftLeft, shiftBottom - shiftTop, "");
+    IecDiagram.block(g, storeLeft, storeTop, storeRight - storeLeft, storeBottom - storeTop, "");
     final var clockDepth = 4;
     labelBlock(g, "SHIFT", 6, shiftLeft, shiftTop + clockDepth, shiftRight, shiftBottom);
     labelBlock(g, "STORE", 6, storeLeft, storeTop, storeRight, storeBottom);
@@ -167,8 +167,8 @@ public class Ttl74594 extends AbstractTtlGate {
     wire(g, shiftRight, shiftMid, x + 150, shiftMid, x + 150, pinTop);
 
     final var busMid = shiftBottom + (storeTop - shiftBottom) / 2;
-    g.drawLine(busX, shiftBottom, busX, storeTop);
-    g.drawLine(busX - 2, busMid - 1, busX + 2, busMid + 1);
+    IecDiagram.wire(g, busX, shiftBottom, busX, storeTop);
+    IecDiagram.wire(g, busX - 2, busMid - 1, busX + 2, busMid + 1);
     final var previous = g.getFont();
     g.setFont(new Font(Font.DIALOG, Font.PLAIN, 5));
     drawGlyphCenter(g, "8", busX - 6, busMid);
@@ -177,7 +177,7 @@ public class Ttl74594 extends AbstractTtlGate {
     wire(g, x + 30, storeTop, x + 30, pinTop);
     for (var pin = 1; pin <= 7; pin++) {
       final var px = x + (pin - 1) * 20 + 10;
-      g.drawLine(px, storeBottom, px, pinBottom);
+      IecDiagram.wire(g, px, storeBottom, px, pinBottom);
     }
   }
 
@@ -194,25 +194,24 @@ public class Ttl74594 extends AbstractTtlGate {
     return pin <= 8 ? originX + (pin - 1) * 20 + 10 : originX + (16 - pin) * 20 + 10;
   }
   private static void drawHop(Graphics g, int centerX, int y) {
-    g.drawArc(centerX - 3, y - 3, 6, 6, 0, 180);
+    IecDiagram.wire(g, centerX - 3, y, centerX - 3, y - 4, centerX + 3, y - 4, centerX + 3, y);
   }
 
   /** Orthogonal wire through the given points. */
   private static void wire(Graphics g, int... points) {
     for (var i = 2; i < points.length; i += 2) {
-      g.drawLine(points[i - 2], points[i - 1], points[i], points[i + 1]);
+      IecDiagram.wire(g, points[i - 2], points[i - 1], points[i], points[i + 1]);
     }
   }
 
   /** Active-low input. The bubble touches the block edge. */
   private static void drawBubble(Graphics g, int x, int edgeY) {
-    g.drawOval(x - 2, edgeY - 4, 4, 4);
+    IecDiagram.bubble(g, x - 2 + (4) / 2, edgeY - 4 + (4) / 2);
   }
 
   /** Flip-flop clock. The base lies on the block edge and the point is inside. */
   private static void drawClock(Graphics g, int x, int edgeY) {
-    g.drawLine(x - 3, edgeY, x, edgeY + 4);
-    g.drawLine(x + 3, edgeY, x, edgeY + 4);
+    IecDiagram.dynamicInput(g, x, edgeY, com.cburch.logisim.data.Direction.SOUTH);
   }
 
   /** Centers the ink of {@code name} in the rectangle, not the font baseline. */

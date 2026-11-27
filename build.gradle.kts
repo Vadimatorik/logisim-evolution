@@ -1014,6 +1014,7 @@ tasks.register("jpackage") {
 val compilerOptions = listOf("-Xlint:deprecation", "-Xlint:unchecked")
 
 tasks {
+  val docgenResourcesDir = layout.buildDirectory.dir("resources/docgen").get().asFile
   compileJava {
     options.encoding = "UTF-8"
     options.compilerArgs = compilerOptions
@@ -1028,6 +1029,7 @@ tasks {
   test {
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    doFirst { docgenResourcesDir.mkdirs() }
 //    testLogging {
 //      events("passed", "skipped", "failed")
 //    }
@@ -1056,6 +1058,22 @@ tasks {
       include("README.md")
       include("CHANGES.md")
     }
+  }
+
+  // Paint the compare-page diagrams: ./scripts/render-ttl-diagrams.sh
+  register<JavaExec>("renderTtlDiagrams") {
+    group = "documentation"
+    description = "Paint TTL internal diagrams at 30× into docs/ttl-iec-symbols/compare-30x/after"
+    // docgen has no resources, so Gradle leaves this classpath directory absent and BoardList
+    // then tries to open it as a jar.
+    doFirst { docgenResourcesDir.mkdirs() }
+    classpath = sourceSets.named("test").get().runtimeClasspath
+    mainClass.set("com.cburch.logisim.std.ttl.TtlDiagramRenderer")
+    jvmArgs("-Djava.awt.headless=true")
+    val dir = (findProperty("ttlDiagramDir") as String?)
+        ?: layout.projectDirectory.file("docs/ttl-iec-symbols/compare-30x/after").asFile.absolutePath
+    val scale = (findProperty("ttlDiagramScale") as String?) ?: "30"
+    args(dir, scale)
   }
 
   // Checkstyles related tasks: "checkstylMain" and "checkstyleTest"

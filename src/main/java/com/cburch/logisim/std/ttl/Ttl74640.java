@@ -12,6 +12,7 @@ package com.cburch.logisim.std.ttl;
 import java.awt.Color;
 import java.awt.Graphics;
 import com.cburch.logisim.util.GraphicsUtil;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
@@ -127,103 +128,39 @@ public class Ttl74640 extends AbstractTtlGate {
    * wire stops on its bubble. Enable taps use one node size, and the bus has no node at its end.
    */
   private static void drawBuffers(Graphics g, int x, int y, int height) {
-    final var pin = AbstractTtlGate.PIN_HEIGHT;
-    g.drawPolyline(
-        new int[] {x + 10, x + 10, x + 17, x + 17},
-        new int[] {y + height - pin, y + 10, y + 10, y + 13},
-        4);
-    g.drawOval(x + 16, y + 13, 2, 2);
-    drawNode(g, x + 10, y + height - 10);
-    g.drawPolyline(
-        new int[] {x + 10, x + 17, x + 17},
-        new int[] {y + height - 10, y + height - 10, y + height - 15},
-        3);
-
-    g.drawPolyline(
-        new int[] {x + 30, x + 30, x + 27, x + 23, x + 23},
-        new int[] {y + pin, y + height - 13, y + height - 10, y + height - 10, y + height - 13},
-        5);
-    g.drawOval(x + 22, y + height - 15, 2, 2);
-    drawNode(g, x + 30, y + 10);
-    g.drawPolyline(
-        new int[] {x + 30, x + 23, x + 23},
-        new int[] {y + 10, y + 10, y + 13},
-        3);
-    g.drawOval(x + 22, y + 13, 2, 2);
-
-    g.drawPolyline(
-        new int[] {x + 15, x + 15, x + 25, x + 25},
-        new int[] {y + height - 20, y + height - 15, y + height - 15, y + height - 20},
-        4);
-    GraphicsUtil.drawCenteredArc(g, x + 20, y + height - 20, 5, 0, 180);
-    g.drawPolyline(
-        new int[] {x + 20, x + 20, x + 175},
-        new int[] {y + height - 25, y + height - 28, y + height - 28},
-        3);
-
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var aRail = y + height - 28;
+    final var bRail = y + 28;
+    IecDiagram.wire(g, x + 10, bottom, x + 10, y + 14);
+    IecDiagram.bubble(g, x + 17, y + 14);
+    IecDiagram.node(g, x + 10, y + height - 10);
+    IecDiagram.wire(g, x + 10, y + height - 10, x + 17, y + height - 14);
+    IecDiagram.wire(g, x + 30, top, x + 30, y + height - 13, x + 23, y + height - 13);
+    IecDiagram.bubble(g, x + 23, y + height - 14);
+    IecDiagram.node(g, x + 30, y + 10);
+    IecDiagram.wire(g, x + 30, y + 10, x + 23, y + 14);
+    IecDiagram.bubble(g, x + 23, y + 14);
+    IecDiagram.and(g, x + 20, aRail, 8, 10, Direction.NORTH, false);
+    IecDiagram.wire(g, x + 20, aRail, x + 175, aRail);
+    IecDiagram.and(g, x + 20, bRail, 8, 10, Direction.SOUTH, false);
+    IecDiagram.wire(g, x + 20, bRail, x + 185, bRail);
     for (var i = x + 30; i < x + 190; i += 20) {
-      g.drawPolyline(
-          new int[] {i, i + 3, i + 10, i + 10},
-          new int[] {y + height - pin, y + height - 10, y + height - 10, y + height - 14},
-          4);
-      g.drawPolygon(
-          new int[] {i + 6, i + 10, i + 14},
-          new int[] {y + height - 14, y + height - 20, y + height - 14},
-          3);
-      // Two-pixel bubble on the tip, clear of the enable rail above it.
-      g.drawOval(i + 9, y + height - 22, 2, 2);
-      if (i < x + 170) {
-        drawNode(g, i + 5, y + height - 28);
-      }
-      // Stop on the slanted side. One pixel further would enter the triangle.
-      g.drawPolyline(
-          new int[] {i + 5, i + 5, i + 7},
-          new int[] {y + height - 28, y + height - 17, y + height - 17},
-          3);
-      g.drawPolyline(
-          new int[] {i + 10, i + 10, i + 16, i + 20},
-          new int[] {y + height - 22, y + 16, y + 10, y + 10},
-          4);
-      drawNode(g, i + 20, y + 10);
+      IecDiagram.inverter(g, i + 10, y + height - 22, 8, 10, Direction.NORTH);
+      IecDiagram.wire(g, i, bottom, i, y + height - 10, i + 10, y + height - 10, i + 10, y + height - 30);
+      IecDiagram.wire(g, i + 10, y + height - 22, i + 10, y + 16, i + 20, y + 10, i + 20, top);
+      IecDiagram.node(g, i + 20, y + 10);
+      if (i < x + 170) IecDiagram.node(g, i + 5, aRail);
+      IecDiagram.wire(g, i + 5, aRail, i + 7, y + height - 17);
     }
-
-    g.drawPolyline(
-        new int[] {x + 15, x + 15, x + 25, x + 25},
-        new int[] {y + 20, y + 15, y + 15, y + 20},
-        4);
-    GraphicsUtil.drawCenteredArc(g, x + 20, y + 20, 5, 180, 180);
-    g.drawPolyline(
-        new int[] {x + 20, x + 20, x + 185},
-        new int[] {y + 25, y + 28, y + 28},
-        3);
-
     for (var i = x + 50; i < x + 210; i += 20) {
-      g.drawLine(i, y + pin, i, y + 14);
-      g.drawPolygon(
-          new int[] {i + 4, i, i - 4},
-          new int[] {y + 14, y + 20, y + 14},
-          3);
-      // Two-pixel bubble on the tip, clear of the enable rail below it.
-      g.drawOval(i - 1, y + 20, 2, 2);
-      if (i < x + 190) {
-        drawNode(g, i - 5, y + 28);
-      }
-      // Stop on the slanted side. One pixel further would enter the triangle.
-      g.drawPolyline(
-          new int[] {i - 5, i - 5, i - 3},
-          new int[] {y + 28, y + 16, y + 16},
-          3);
-      g.drawPolyline(
-          new int[] {i, i, i - 6, i - 10},
-          new int[] {y + 22, y + height - 16, y + height - 10, y + height - 10},
-          4);
-      drawNode(g, i - 10, y + height - 10);
+      IecDiagram.inverter(g, i, y + 22, 8, 10, Direction.SOUTH);
+      IecDiagram.wire(g, i, top, i, y + 14);
+      IecDiagram.wire(g, i, y + 22, i, y + height - 16, i - 10, y + height - 10, i - 10, bottom);
+      IecDiagram.node(g, i - 10, y + height - 10);
+      if (i < x + 190) IecDiagram.node(g, i - 5, bRail);
+      IecDiagram.wire(g, i - 5, bRail, i - 3, y + 16);
     }
-  }
-
-  /** Junction dot centered on a wire crossing. Every node is this size. */
-  private static void drawNode(Graphics g, int centerX, int centerY) {
-    g.fillOval(centerX - 1, centerY - 1, 2, 2);
   }
 
   /**

@@ -10,17 +10,14 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
-import com.cburch.logisim.util.GraphicsUtil;
-import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 
 /**
  * TTL 74x4017: Johnson decade counter with 10 decoded outputs.
@@ -109,76 +106,55 @@ public class Ttl744017 extends AbstractTtlGate {
     final var g = painter.getGraphics();
     super.paintBase(painter, false, false);
     g.setColor(Color.BLACK);
-    g.drawRect(x + 44, y + 13, 32, 16);
-    g.drawRect(x + 82, y + 30, 40, 14);
-    drawClockWedgeLeft(g, x + 82, y + 33);
-    final var previousFont = g.getFont();
-    g.setFont(new Font(Font.DIALOG, Font.PLAIN, 6));
-    GraphicsUtil.drawText(
-        g, "&", x + 60, y + 21, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-    GraphicsUtil.drawText(
-        g, "COUNTER", x + 102, y + 37, GraphicsUtil.H_CENTER, GraphicsUtil.V_CENTER_OVERALL);
-    g.setFont(previousFont);
+    final var cntLeft = x + 86;
+    final var cntTop = y + 31;
+    final var cntW = 36;
+    final var cntH = 12;
+    final var cntRight = cntLeft + cntW;
+    final var cntMid = cntTop + cntH / 2;
+    final var clockY = cntTop + 3;
+    final var resetY = cntTop + 9;
+    IecDiagram.and(g, x + 60, y + 29, 16, 32, Direction.SOUTH, false);
+    IecDiagram.block(g, cntLeft, cntTop, cntW, cntH, "CNT");
+    IecDiagram.dynamicInput(g, cntLeft, clockY, Direction.EAST);
+    IecDiagram.bubble(g, x + 70, y + 12);
 
-    wire(g, x, y, 50, 7, 50, 13);
-    wire(g, x, y, 70, 7, 70, 11);
-    drawBubble(g, x + 70, y + 12);
-    wire(g, x, y, 60, 29, 60, 33, 82, 33);
-    wire(g, x, y, 30, 7, 30, 41, 82, 41);
+    IecDiagram.wire(g, x + 50, y + 7, x + 50, y + 13);
+    IecDiagram.wire(g, x + 70, y + 7, x + 70, y + 11);
+    // Only the AND output, the clock, meets the wedge. MR enters the left face on its own.
+    IecDiagram.wire(g, x + 60, y + 29, x + 60, clockY, cntLeft, clockY);
+    IecDiagram.wire(g, x + 30, y + 7, x + 30, resetY, cntLeft, resetY);
 
-    bus(g, x, y, 122, 37, 132, 37, 132, 48, 10, 48);
-    bus(g, x, y, 132, 37, 132, 14, 90, 14);
-    bus(g, x, y, 132, 14, 150, 14);
+    final var spine = x + 128;
+    final var low = y + 48;
+    final var high = y + 14;
+    IecDiagram.bus(g, cntRight, cntMid, spine, cntMid, spine, low);
+    // Pin 7 is right of the spine. The low run covers that tap instead of ending in the air.
+    IecDiagram.bus(
+        g,
+        x + 10 - IecDiagram.BUS_OVERHANG,
+        low,
+        x + 130 + IecDiagram.BUS_OVERHANG,
+        low);
+    IecDiagram.bus(
+        g,
+        x + 90 - IecDiagram.BUS_OVERHANG,
+        high,
+        x + 150 + IecDiagram.BUS_OVERHANG,
+        high);
+    IecDiagram.bus(g, spine, cntMid, spine, high);
 
-    wire(g, x, y, 10, 48, 10, 53);
-    wire(g, x, y, 30, 48, 30, 53);
-    wire(g, x, y, 50, 48, 50, 53);
-    wire(g, x, y, 70, 48, 70, 53);
-    wire(g, x, y, 90, 48, 90, 53);
-    wire(g, x, y, 110, 48, 110, 53);
-    wire(g, x, y, 130, 48, 130, 53);
-    wire(g, x, y, 90, 7, 90, 14);
-    wire(g, x, y, 110, 7, 110, 14);
-    wire(g, x, y, 130, 7, 130, 14);
-    wire(g, x, y, 150, 7, 150, 14);
-  }
-
-  /** Orthogonal polyline. Offsets are paired and measured from the package origin. */
-  private static void wire(Graphics g, int originX, int originY, int... xy) {
-    for (var i = 2; i < xy.length; i += 2) {
-      g.drawLine(
-          originX + xy[i - 2], originY + xy[i - 1], originX + xy[i], originY + xy[i + 1]);
-    }
-  }
-
-  /** Width-2 bus. One polyline keeps a mitered corner instead of a white gap. */
-  private static void bus(Graphics g, int originX, int originY, int... xy) {
-    if (!(g instanceof Graphics2D g2) || xy.length < 4) {
-      return;
-    }
-    final var previous = g2.getStroke();
-    g2.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
-    final var count = xy.length / 2;
-    final var xs = new int[count];
-    final var ys = new int[count];
-    for (var i = 0; i < count; i++) {
-      xs[i] = originX + xy[i * 2];
-      ys[i] = originY + xy[i * 2 + 1];
-    }
-    g2.drawPolyline(xs, ys, count);
-    g2.setStroke(previous);
-  }
-
-  /** Clock wedge: 2px base on the left edge, point inside the counter. */
-  private static void drawClockWedgeLeft(Graphics g, int x, int y) {
-    g.drawLine(x, y - 1, x, y + 1);
-    g.drawLine(x, y - 1, x + 3, y);
-    g.drawLine(x, y + 1, x + 3, y);
-  }
-
-  /** Even 2×2 bubble. The center is the point the caller put on the wire axis. */
-  private static void drawBubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
+    IecDiagram.wire(g, x + 10, low, x + 10, y + 53);
+    IecDiagram.wire(g, x + 30, low, x + 30, y + 53);
+    IecDiagram.wire(g, x + 50, low, x + 50, y + 53);
+    IecDiagram.wire(g, x + 70, low, x + 70, y + 53);
+    IecDiagram.wire(g, x + 90, low, x + 90, y + 53);
+    IecDiagram.wire(g, x + 110, low, x + 110, y + 53);
+    IecDiagram.wire(g, x + 130, low, x + 130, y + 53);
+    IecDiagram.wire(g, x + 90, y + 7, x + 90, high);
+    IecDiagram.wire(g, x + 110, y + 7, x + 110, high);
+    IecDiagram.wire(g, x + 130, y + 7, x + 130, high);
+    IecDiagram.wire(g, x + 150, y + 7, x + 150, high);
   }
 
   private static Color stateColor(Value value) {

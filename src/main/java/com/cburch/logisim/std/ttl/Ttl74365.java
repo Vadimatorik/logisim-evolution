@@ -9,11 +9,12 @@
 
 package com.cburch.logisim.std.ttl;
 
-import java.awt.Color;
-import java.awt.Graphics;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
+import java.awt.Color;
+import java.awt.Graphics;
 
 /**
  * TTL 74x365: hex non-inverting buffer/line driver with three-state outputs.
@@ -58,6 +59,15 @@ public class Ttl74365 extends AbstractTtlGate {
   public static final byte OE2 = 15;
   public static final byte VCC = 16;
 
+  private static final int AND_DEPTH = 16;
+  private static final int AND_SPAN = 16;
+  private static final int INPUT_OFFSET = 5;
+  private static final int OUTPUT_STUB = 4;
+  /** Catalog controlled-buffer triangle, shrunk to the 20px pin pitch. Depth 12, half-height 5. */
+  private static final int TRIANGLE_DEPTH = 12;
+
+  private static final int TRIANGLE_HALF = 5;
+
   /** Data inputs in channel order. */
   private static final byte[] INPUTS = {A1, A2, A3, A4, A5, A6};
 
@@ -99,8 +109,8 @@ public class Ttl74365 extends AbstractTtlGate {
   }
 
   /**
-   * Six non-inverting three-state buffers. Both active-low enables enter one AND gate on its left
-   * face; the gate output is the shared active-high enable and stops on each buffer slant.
+   * Six non-inverting buffers. Both active-low enables enter one AND on its left face. The AND
+   * output is the shared enable and meets the slant of each triangle that faces the rail.
    */
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
@@ -110,66 +120,51 @@ public class Ttl74365 extends AbstractTtlGate {
     final var pinTop = y + PIN_HEIGHT;
     final var pinBottom = y + height - PIN_HEIGHT;
     final var railY = y + height / 2;
-    final var topMid = pinTop + 11;
-    final var bottomMid = pinBottom - 11;
-    final var gateWidth = 12;
-    final var gateHeight = 16;
-    final var gateRight = x + 26;
-    final var inputFace = gateRight - gateWidth;
-    final var upperInput = railY - 2;
-    final var lowerInput = railY + 2;
-    Drawgates.paintAnd(g, gateRight, railY, gateWidth, gateHeight, false);
-    drawBubble(g, inputFace - 1, upperInput);
-    drawBubble(g, inputFace - 1, lowerInput);
+    final var gateOut = x + 32;
+    final var inputSide = gateOut - AND_DEPTH;
+    final var upperY = railY - INPUT_OFFSET;
+    final var lowerY = railY + INPUT_OFFSET;
+    final var bubbleX = inputSide - IecDiagram.MARK / 2;
+    final var bubbleOuter = inputSide - IecDiagram.MARK;
+    IecDiagram.and(g, gateOut, railY, AND_DEPTH, AND_SPAN, Direction.EAST, false);
+    IecDiagram.bubble(g, bubbleX, upperY);
+    IecDiagram.bubble(g, bubbleX, lowerY);
 
-    final var oe2Elbow = railY - gateHeight / 2 - 4;
-    g.drawLine(x + 30, pinTop, x + 30, oe2Elbow);
-    g.drawLine(x + 30, oe2Elbow, x + 10, oe2Elbow);
-    g.drawLine(x + 10, oe2Elbow, x + 10, upperInput);
-    g.drawLine(x + 10, upperInput, inputFace - 2, upperInput);
-    g.drawLine(x + 10, pinBottom, x + 10, lowerInput);
-    g.drawLine(x + 10, lowerInput, inputFace - 2, lowerInput);
+    final var elbowY = railY - AND_SPAN / 2 - 6;
+    IecDiagram.wire(g, x + 30, pinTop, x + 30, elbowY, x + 10, elbowY, x + 10, upperY);
+    IecDiagram.wire(g, x + 10, upperY, bubbleOuter, upperY);
+    IecDiagram.wire(g, x + 10, pinBottom, x + 10, lowerY, bubbleOuter, lowerY);
 
-    drawBuffer(g, x + 30, x + 50, pinBottom, bottomMid, railY);
-    drawBuffer(g, x + 70, x + 90, pinBottom, bottomMid, railY);
-    drawBuffer(g, x + 110, x + 130, pinBottom, bottomMid, railY);
-    drawBuffer(g, x + 50, x + 70, pinTop, topMid, railY);
-    drawBuffer(g, x + 90, x + 110, pinTop, topMid, railY);
-    drawBuffer(g, x + 130, x + 150, pinTop, topMid, railY);
-    g.drawLine(gateRight, railY, x + 140, railY);
-    drawNode(g, x + 40, railY);
-    drawNode(g, x + 60, railY);
-    drawNode(g, x + 80, railY);
-    drawNode(g, x + 100, railY);
-    drawNode(g, x + 120, railY);
+    final var bottomY = pinBottom - 12;
+    final var topY = pinTop + 12;
+    drawBuffer(g, x + 30, x + 50, pinBottom, bottomY, railY);
+    drawBuffer(g, x + 70, x + 90, pinBottom, bottomY, railY);
+    drawBuffer(g, x + 110, x + 130, pinBottom, bottomY, railY);
+    drawBuffer(g, x + 50, x + 70, pinTop, topY, railY);
+    drawBuffer(g, x + 90, x + 110, pinTop, topY, railY);
+    drawBuffer(g, x + 130, x + 150, pinTop, topY, railY);
+    IecDiagram.wire(g, gateOut, railY, x + 140, railY);
+    IecDiagram.node(g, x + 40, railY);
+    IecDiagram.node(g, x + 60, railY);
+    IecDiagram.node(g, x + 80, railY);
+    IecDiagram.node(g, x + 100, railY);
+    IecDiagram.node(g, x + 120, railY);
   }
 
   /**
-   * One buffer, four pixels left of its output pin. The enable tap is six pixels in from the base.
-   * The output runs straight from the tip to the pin column, then turns into the pin.
+   * One buffer, the catalog triangle: point at the output, base at the input. The enable meets the
+   * slant that faces the rail.
    */
-  private static void drawBuffer(
-      Graphics g, int inputX, int outputX, int pinY, int midY, int railY) {
-    final var tipX = outputX - 4;
-    final var baseX = tipX - 12;
+  private static void drawBuffer(Graphics g, int inputX, int outputX, int pinY, int midY, int railY) {
+    final var tipX = outputX - OUTPUT_STUB;
+    final var baseX = tipX - TRIANGLE_DEPTH;
     final var towardRail = Integer.signum(railY - midY);
-    g.drawPolygon(
-        new int[] {baseX, tipX, baseX}, new int[] {midY - 4, midY, midY + 4}, 3);
-    g.drawLine(inputX, pinY, inputX, midY);
-    g.drawLine(inputX, midY, baseX, midY);
-    g.drawLine(tipX, midY, outputX, midY);
-    g.drawLine(outputX, midY, outputX, pinY);
-    g.drawLine(baseX + 6, railY, baseX + 6, midY + 2 * towardRail);
-  }
-
-  /** Inversion bubble, 2×2, centered on the wire axis and touching the gate face. */
-  private static void drawBubble(Graphics g, int centerX, int centerY) {
-    g.drawOval(centerX - 1, centerY - 1, 2, 2);
-  }
-
-  /** Junction dot centered on the common point of the meeting wires. */
-  private static void drawNode(Graphics g, int centerX, int centerY) {
-    g.fillOval(centerX - 1, centerY - 1, 2, 2);
+    IecDiagram.triangle(g, tipX, midY, TRIANGLE_DEPTH, TRIANGLE_HALF, Direction.EAST);
+    IecDiagram.wire(g, inputX, pinY, inputX, midY, baseX, midY);
+    IecDiagram.wire(g, tipX, midY, outputX, midY, outputX, pinY);
+    final var tapX = baseX + TRIANGLE_DEPTH / 2;
+    final var slantY = midY + towardRail * (TRIANGLE_HALF / 2 + 1);
+    IecDiagram.wire(g, tapX, railY, tapX, slantY);
   }
 
   @Override

@@ -9,9 +9,9 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.prefs.AppPreferences;
 
 /** TTL 74x10: triple 3-input NAND gate */
 public class Ttl7410 extends AbstractTtlGate {
@@ -48,47 +48,28 @@ public class Ttl7410 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
     final var g = painter.getGraphics();
-    final var LineOffset =
-        ((!isAND) & (AppPreferences.GATE_SHAPE.get().equals(AppPreferences.SHAPE_SHAPED))) ? -4 : 0;
-    if (isAND) {
-      Drawgates.paintAnd(g, x + 45, y + 20, 10, 10, inverted);
-      Drawgates.paintAnd(g, x + 125, y + 20, 10, 10, inverted);
-      Drawgates.paintAnd(g, x + 105, y + 40, 10, 10, inverted);
-    } else {
-      Drawgates.paintOr(g, x + 45, y + 20, 10, 10, inverted, false);
-      Drawgates.paintOr(g, x + 125, y + 20, 10, 10, inverted, false);
-      Drawgates.paintOr(g, x + 105, y + 40, 10, 10, inverted, false);
-    }
-    final var offset = inverted ? 0 : -4;
-    var xpos = new int[] {x + 49 + offset, x + 50, x + 50};
-    var ypos = new int[] {y + 20, y + 20, y + AbstractTtlGate.PIN_HEIGHT};
-    g.drawPolyline(xpos, ypos, 3);
-    xpos[0] = x + 129 + offset;
-    xpos[1] = xpos[2] = x + 130;
-    g.drawPolyline(xpos, ypos, 3);
-    xpos[0] = x + 109 + offset;
-    xpos[1] = xpos[2] = x + 110;
-    ypos[0] = ypos[1] = y + 40;
-    ypos[2] = y + height - AbstractTtlGate.PIN_HEIGHT;
-    g.drawPolyline(xpos, ypos, 3);
-    xpos = new int[] {x + 30, x + 30, x + 35 + LineOffset};
-    ypos = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 17, y + 17};
-    g.drawPolyline(xpos, ypos, 3);
-    xpos = new int[] {x + 10, x + 10, x + 35 + LineOffset};
-    ypos = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 20, y + 20};
-    g.drawPolyline(xpos, ypos, 3);
-    xpos = new int[] {x + 30, x + 30, x + 35 + LineOffset};
-    ypos = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 23, y + 23};
-    g.drawPolyline(xpos, ypos, 3);
-
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    paintTriple(g, x + 45, y + 20);
+    paintTriple(g, x + 125, y + 20);
+    paintTriple(g, x + 105, y + 40);
+    final var leave = inverted ? IecDiagram.MARK / 2 : 0;
+    IecDiagram.wire(g, x + 45 + leave, y + 20, x + 50, y + 20, x + 50, top);
+    IecDiagram.wire(g, x + 125 + leave, y + 20, x + 130, y + 20, x + 130, top);
+    IecDiagram.wire(g, x + 105 + leave, y + 40, x + 110, y + 40, x + 110, bottom);
+    IecDiagram.wire(g, x + 30, top, x + 30, y + 17, x + 35, y + 17);
+    IecDiagram.wire(g, x + 10, bottom, x + 10, y + 20, x + 35, y + 20);
+    IecDiagram.wire(g, x + 30, bottom, x + 30, y + 23, x + 35, y + 23);
     for (var i = 0; i < 3; i++) {
-      xpos = new int[] {x + 70 + i * 20, x + 70 + i * 20, x + 115 + LineOffset};
-      ypos = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 23 - i * 3, y + 23 - i * 3};
-      g.drawPolyline(xpos, ypos, 3);
-      xpos = new int[] {x + 50 + i * 20, x + 50 + i * 20, x + 95 + LineOffset};
-      ypos = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 37 + i * 3, y + 37 + i * 3};
-      g.drawPolyline(xpos, ypos, 3);
+      IecDiagram.wire(g, x + 70 + i * 20, top, x + 70 + i * 20, y + 23 - i * 3, x + 115, y + 23 - i * 3);
+      IecDiagram.wire(
+          g, x + 50 + i * 20, bottom, x + 50 + i * 20, y + 37 + i * 3, x + 95, y + 37 + i * 3);
     }
+  }
+
+  private void paintTriple(java.awt.Graphics g, int outX, int outY) {
+    if (isAND) IecDiagram.and(g, outX, outY, 10, 12, Direction.EAST, inverted);
+    else IecDiagram.or(g, outX, outY, 10, 12, Direction.EAST, inverted);
   }
 
   @Override

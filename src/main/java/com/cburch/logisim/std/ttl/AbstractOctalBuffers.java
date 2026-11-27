@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.hdlgenerator.HdlGeneratorFactory;
 import com.cburch.logisim.instance.InstancePainter;
@@ -87,121 +88,48 @@ public class AbstractOctalBuffers extends AbstractTtlGate {
   }
 
   private void drawBuffers(Graphics g, int x, int y, int height) {
-    // channel 1 enable
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var rail1 = y + height - 28;
     if (ch1EnableInverted) {
-      g.drawPolyline(
-          new int[] { x + 10, x + 10, x + 20, x + 20 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 10, y + height - 10, y + height - 13 },
-          4);
-      g.drawOval(x + 18, y + height - 17, 4, 4);
+      IecDiagram.bubble(g, x + 20, y + height - 15);
+      IecDiagram.wire(g, x + 10, bottom, x + 10, y + height - 10, x + 18, y + height - 10);
+      IecDiagram.wire(g, x + 22, y + height - 15, x + 20, rail1);
     } else {
-      g.drawPolyline(
-          new int[] { x + 10, x + 10, x + 20, x + 20 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 10, y + height - 10, y + height - 17 },
-          4);
+      IecDiagram.wire(g, x + 10, bottom, x + 10, y + height - 10, x + 20, y + height - 10, x + 20, rail1);
     }
-
-    g.drawPolyline(
-        new int[] { x + 15, x + 20, x + 25, x + 15 },
-        new int[] { y + height - 17, y + height - 25, y + height - 17, y + height - 17 },
-        4);
-
-    g.drawPolyline(
-        new int[] { x + 20, x + 20, x + 155 },
-        new int[] { y + height - 25, y + height - 28, y + height - 28 },
-        3);
-
-    // channel 1 buffers
-    for (int i = x + 30; i < x + 190; i += 40) {
-      // input
-      g.drawPolyline(
-          new int[] { i, i, i + 10, i + 10 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 10, y + height - 10, y + height - 16 },
-          4);
-
-      // buffer
-      g.drawPolyline(
-          new int[] { i + 6, i + 10, i + 14, i + 6 },
-          new int[] { y + height - 16, y + height - 22, y + height - 16, y + height - 16 },
-          4);
-
-      // enable
-      if (i < x + 150) {
-        g.fillOval(i + 4, y + height - 29, 2, 2);
-      }
-      g.drawPolyline(
-          new int[] { i + 5, i + 5, i + 8 },
-          new int[] { y + height - 28, y + height - 20, y + height - 20 },
-          3);
-
-      // output
+    IecDiagram.wire(g, x + 20, rail1, x + 155, rail1);
+    for (var i = x + 30; i < x + 190; i += 40) {
+      IecDiagram.triangle(g, i + 10, y + height - 22, 6, 4, Direction.NORTH);
+      IecDiagram.wire(g, i, bottom, i, y + height - 10, i + 10, y + height - 10, i + 10, y + height - 28);
+      if (i < x + 150) IecDiagram.node(g, i + 5, rail1);
+      IecDiagram.wire(g, i + 5, rail1, i + 8, y + height - 20);
       if (ch1OutputInverted) {
-        g.drawOval(i + 9, y + height - 25, 2, 2);
-        g.drawPolyline(
-            new int[] { i + 10, i + 10, i + 20, i + 20 },
-            new int[] { y + height - 25, y + 10, y + 10, y + AbstractTtlGate.PIN_HEIGHT },
-            4);
+        IecDiagram.bubble(g, i + 10, y + height - 24);
+        IecDiagram.wire(g, i + 10, y + height - 25, i + 10, y + 10, i + 20, y + 10, i + 20, top);
       } else {
-        g.drawPolyline(
-            new int[] { i + 10, i + 10, i + 20, i + 20 },
-            new int[] { y + height - 22, y + 10, y + 10, y + AbstractTtlGate.PIN_HEIGHT },
-            4);
+        IecDiagram.wire(g, i + 10, y + height - 22, i + 10, y + 10, i + 20, y + 10, i + 20, top);
       }
     }
-
-    // channel 2 enable
+    final var rail2 = y + 28;
     if (ch2EnableInverted) {
-      g.drawLine(x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 12);
-      g.drawOval(x + 28, y + 13, 4, 4);
+      IecDiagram.bubble(g, x + 30, y + 15);
+      IecDiagram.wire(g, x + 30, top, x + 30, y + 13);
+      IecDiagram.wire(g, x + 30, y + 17, x + 30, rail2);
     } else {
-      g.drawLine(x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 17);
+      IecDiagram.wire(g, x + 30, top, x + 30, rail2);
     }
-
-    g.drawPolyline(
-        new int[] { x + 25, x + 30, x + 35, x + 25 },
-        new int[] { y + 17, y + 25, y + 17, y + 17 },
-        4);
-
-    g.drawPolyline(
-        new int[] { x + 30, x + 30, x + 175 },
-        new int[] { y + 25, y + 28, y + 28 },
-        3);
-
-    // channel 2 buffers
-    for (int i = x + 70; i < x + 230; i += 40) {
-      // input
-      g.drawPolyline(
-          new int[] { i, i, i - 10, i - 10 },
-          new int[] { y + AbstractTtlGate.PIN_HEIGHT, y +  10, y + 10, y + 16 },
-          4);
-
-      // buffer
-      g.drawPolyline(
-          new int[] { i - 6, i - 10, i - 14, i - 6 },
-          new int[] { y + 16, y + 22, y + 16, y + 16 },
-          4);
-
-      // enable
-      if (i < x + 190) {
-        g.fillOval(i - 16, y + 27, 2, 2);
-      }
-      g.drawPolyline(
-          new int[] { i - 15, i - 15, i - 12 },
-          new int[] { y + 28, y + 20, y + 20 },
-          3);
-
-      // output
+    IecDiagram.wire(g, x + 30, rail2, x + 175, rail2);
+    for (var i = x + 70; i < x + 230; i += 40) {
+      IecDiagram.triangle(g, i - 10, y + 22, 6, 4, Direction.SOUTH);
+      IecDiagram.wire(g, i, top, i, y + 10, i - 10, y + 10, i - 10, y + 16);
+      if (i < x + 190) IecDiagram.node(g, i - 15, rail2);
+      IecDiagram.wire(g, i - 15, rail2, i - 12, y + 20);
       if (ch2OutputInverted) {
-        g.drawOval(i - 11, y + 23, 2, 2);
-        g.drawPolyline(
-            new int[] { i - 10, i - 10, i - 20, i - 20 },
-            new int[] { y + 25, y + height - 10, y + height - 10, y + height - AbstractTtlGate.PIN_HEIGHT },
-            4);
+        IecDiagram.bubble(g, i - 10, y + 24);
+        IecDiagram.wire(g, i - 10, y + 25, i - 10, y + height - 10, i - 20, y + height - 10, i - 20, bottom);
       } else {
-        g.drawPolyline(
-            new int[] { i - 10, i - 10, i - 20, i - 20 },
-            new int[] { y + 22, y + height - 10, y + height - 10, y + height - AbstractTtlGate.PIN_HEIGHT },
-            4);
+        IecDiagram.wire(g, i - 10, y + 22, i - 10, y + height - 10, i - 20, y + height - 10, i - 20, bottom);
       }
     }
   }

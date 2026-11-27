@@ -9,10 +9,10 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Graphics;
 
 /**
@@ -110,113 +110,36 @@ public class Ttl74245 extends AbstractTtlGate {
   }
 
   private void drawBuffers(Graphics g, int x, int y, int height) {
-    // DIR
-    g.drawPolyline(
-        new int[] { x + 10, x + 10, x + 17, x + 17 },
-        new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + 10, y + 10, y + 13 },
-        4);
-    g.drawOval(x + 16, y + 13, 2, 2);
-
-    g.fillOval(x + 9, y + height - 11, 2, 2);
-    g.drawPolyline(
-        new int[] { x + 10, x + 17, x + 17},
-        new int[] { y + height - 10, y + height - 10, y + height - 15 },
-        3);
-
-    // nOE
-    g.drawPolyline(
-        new int[] { x + 30, x + 30, x + 27, x + 23, x + 23 },
-        new int[] { y + AbstractTtlGate.PIN_HEIGHT, y + height - 13, y + height - 10, y + height - 10, y + height - 13 },
-        5);
-    g.drawOval(x + 22, y + height - 15, 2, 2);
-
-    g.fillOval(x + 29, y + 9, 2, 2);
-    g.drawPolyline(
-        new int[] { x + 30, x + 23, x + 23},
-        new int[] { y + 10, y + 10, y + 13 },
-        3);
-    g.drawOval(x + 22, y + 13, 2, 2);
-
-    // A enable
-    g.drawPolyline(
-        new int[] { x + 15, x + 15, x + 25, x + 25 },
-        new int[] { y + height - 20, y + height - 15, y + height - 15, y + height - 20 },
-        4);
-    GraphicsUtil.drawCenteredArc(g, x + 20, y + height - 20, 5, 0, 180);
-    g.drawPolyline(
-        new int[] { x + 20, x + 20, x + 175 },
-        new int[] { y + height - 25, y + height - 28, y + height - 28 },
-        3);
-
-    // A buffers
-    for (int i = x + 30; i < x + 190; i += 20) {
-      // input
-      g.drawPolyline(
-          new int[] { i, i + 3, i + 10, i + 10 },
-          new int[] { y + height - AbstractTtlGate.PIN_HEIGHT, y + height - 10, y + height - 10, y + height - 17 },
-          4);
-
-      // buffer
-      g.drawPolyline(
-          new int[] { i + 6, i + 10, i + 14, i + 6 },
-          new int[] { y + height - 17, y + height - 23, y + height - 17, y + height - 17 },
-          4);
-
-      // enable
-      if (i < x + 170) {
-        g.fillOval(i + 4, y + height - 29, 2, 2);
-      }
-      g.drawPolyline(
-          new int[] { i + 5, i + 5, i + 8 },
-          new int[] { y + height - 28, y + height - 21, y + height - 21 },
-          3);
-
-      // output
-      g.drawPolyline(
-          new int[] { i + 10, i + 10, i + 16, i + 20 },
-          new int[] { y + height - 23, y + 16, y + 10, y + 10 },
-          4);
-      g.fillOval(i + 19, y + 9, 2, 2);
+    final var top = y + AbstractTtlGate.PIN_HEIGHT;
+    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var aRail = y + height - 28;
+    final var bRail = y + 28;
+    IecDiagram.wire(g, x + 10, bottom, x + 10, y + 14);
+    IecDiagram.bubble(g, x + 17, y + 14);
+    IecDiagram.wire(g, x + 10, y + height - 10, x + 17, y + height - 14);
+    IecDiagram.node(g, x + 10, y + height - 11);
+    IecDiagram.wire(g, x + 30, top, x + 30, y + height - 13, x + 23, y + height - 13);
+    IecDiagram.bubble(g, x + 23, y + height - 14);
+    IecDiagram.node(g, x + 30, y + 10);
+    IecDiagram.wire(g, x + 30, y + 10, x + 23, y + 14);
+    IecDiagram.bubble(g, x + 23, y + 14);
+    IecDiagram.and(g, x + 20, aRail, 8, 10, Direction.NORTH, false);
+    IecDiagram.wire(g, x + 20, aRail, x + 175, aRail);
+    IecDiagram.and(g, x + 20, bRail, 8, 10, Direction.SOUTH, false);
+    IecDiagram.wire(g, x + 20, bRail, x + 185, bRail);
+    for (var i = x + 30; i < x + 190; i += 20) {
+      IecDiagram.triangle(g, i + 10, y + height - 23, 6, 4, Direction.NORTH);
+      IecDiagram.wire(g, i, bottom, i, y + height - 10, i + 10, y + height - 10, i + 10, y + height - 29);
+      IecDiagram.wire(g, i + 10, y + height - 23, i + 10, y + 16, i + 20, y + 10, i + 20, top);
+      if (i < x + 170) IecDiagram.node(g, i + 5, aRail);
+      IecDiagram.wire(g, i + 5, aRail, i + 8, y + height - 21);
     }
-
-    // B enable
-    g.drawPolyline(
-        new int[] { x + 15, x + 15, x + 25, x + 25 },
-        new int[] { y + 20, y + 15, y + 15, y + 20 },
-        4);
-    GraphicsUtil.drawCenteredArc(g, x + 20, y + 20, 5, 180, 180);
-    g.drawPolyline(
-        new int[] { x + 20, x + 20, x + 185 },
-        new int[] { y + 25, y + 28, y + 28 },
-        3);
-
-    // B buffers
-    for (int i = x + 50; i < x + 210; i += 20) {
-      // input
-      g.drawLine(i, y + AbstractTtlGate.PIN_HEIGHT, i, y + 17);
-
-      // buffer
-      g.drawPolyline(
-          new int[] { i + 4, i, i - 4, i + 4 },
-          new int[] { y + 17, y + 23, y + 17, y + 17 },
-          4);
-
-      // enable
-      if (i < x + 190) {
-        g.fillOval(i - 6, y + 27, 2, 2);
-      }
-      g.drawPolyline(
-          new int[] { i - 5, i - 5, i - 2 },
-          new int[] { y + 28, y + 21, y + 21 },
-          3);
-
-      // output
-      g.drawPolyline(
-          new int[] { i, i, i - 6, i - 10 },
-          new int[] { y + 23, y + height - 16, y + height - 10, y + height - 10 },
-          4);
-      g.fillOval(i - 11, y + height - 11, 2, 2);
+    for (var i = x + 50; i < x + 210; i += 20) {
+      IecDiagram.triangle(g, i, y + 23, 6, 4, Direction.SOUTH);
+      IecDiagram.wire(g, i, top, i, y + 17);
+      IecDiagram.wire(g, i, y + 23, i, y + height - 16, i - 10, y + height - 10, i - 10, bottom);
+      if (i < x + 190) IecDiagram.node(g, i - 5, bRail);
+      IecDiagram.wire(g, i - 5, bRail, i - 2, y + 21);
     }
   }
-
 }

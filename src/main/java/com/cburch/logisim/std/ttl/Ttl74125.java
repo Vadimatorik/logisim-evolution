@@ -9,6 +9,7 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
@@ -29,24 +30,19 @@ public class Ttl74125 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     final var g = painter.getGraphics();
-    final var portwidth = 15;
-    final var portheight = 8;
-    final var youtput = y + (up ? 20 : 40);
-    Drawgates.paintBuffer(g, x + 50, youtput, portwidth, portheight);
-    // output line
-    Drawgates.paintOutputgate(g, x + 50, y, x + 45, youtput, up, height);
-    // input line
-    Drawgates.paintSingleInputgate(g, x + 30, y, x + 35, youtput, up, height);
-    // enable line
-    if (!up) {
-      Drawgates.paintSingleInputgate(g, x + 10, y, x + 41, youtput - 7, up, height);
-      g.drawLine(x + 41, youtput - 5, x + 41, youtput - 7);
-      g.drawOval(x + 40, youtput - 5, 3, 3);
-    } else {
-      Drawgates.paintSingleInputgate(g, x + 10, y, x + 41, youtput + 7, up, height);
-      g.drawLine(x + 41, youtput + 5, x + 41, youtput + 7);
-      g.drawOval(x + 40, youtput + 2, 3, 3);
-    }
+    final var yOut = y + (up ? 20 : 40);
+    final var pinY = y + (up ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
+    final var outPin = x + 50;
+    final var depth = 16;
+    final var span = 16;
+    IecDiagram.controlledBuffer(g, outPin, yOut, depth, span, Direction.EAST, !up);
+    IecDiagram.wire(g, x + 30, pinY, x + 30, yOut, outPin - depth, yOut);
+    IecDiagram.wire(g, outPin, yOut, outPin, pinY);
+    final var edgeY = up ? yOut - span / 2 : yOut + span / 2;
+    final var bubbleY = up ? edgeY - IecDiagram.MARK / 2 : edgeY + IecDiagram.MARK / 2;
+    final var railX = outPin - depth / 2;
+    IecDiagram.wire(g, x + 10, pinY, x + 10, bubbleY, railX, bubbleY);
+    IecDiagram.bubble(g, railX, bubbleY);
   }
 
   @Override

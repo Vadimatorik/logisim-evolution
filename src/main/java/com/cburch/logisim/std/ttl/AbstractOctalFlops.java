@@ -16,9 +16,7 @@ import com.cburch.logisim.fpga.hdlgenerator.HdlGeneratorFactory;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstancePoker;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.BasicStroke;
-import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.event.MouseEvent;
 
@@ -93,27 +91,27 @@ public class AbstractOctalFlops extends AbstractTtlGate {
     super.paintBase(painter, false, false);
     final var g = (Graphics2D) painter.getGraphics();
     for (var i = 0; i < 8; i++) {
-      g.drawRect(x + 90 + i * 10, y + 25, 10, 30);
+      IecDiagram.block(g, x + 90 + i * 10, y + 25, 10, 30, "");
     }
-    g.drawLine(x + 85, y + 30, x + 90, y + 30);
-    g.drawLine(x + 85, y + 50, x + 90, y + 50);
-    g.drawLine(x + 85, y + 25, x + 85, y + 30);
-    g.drawLine(x + 85, y + 50, x + 85, y + 55);
-    g.drawLine(x + 65, y + 55, x + 85, y + 55);
-    g.drawLine(x + 65, y + 25, x + 85, y + 25);
-    g.drawLine(x + 65, y + 25, x + 65, y + 55);
-    g.drawOval(x + 68, y + 55, 4, 4);
+    IecDiagram.wire(g, x + 85, y + 30, x + 90, y + 30);
+    IecDiagram.wire(g, x + 85, y + 50, x + 90, y + 50);
+    IecDiagram.wire(g, x + 85, y + 25, x + 85, y + 30);
+    IecDiagram.wire(g, x + 85, y + 50, x + 85, y + 55);
+    IecDiagram.wire(g, x + 65, y + 55, x + 85, y + 55);
+    IecDiagram.wire(g, x + 65, y + 25, x + 85, y + 25);
+    IecDiagram.wire(g, x + 65, y + 25, x + 65, y + 55);
+    IecDiagram.bubble(g, x + 68 + (4) / 2, y + 55 + (4) / 2);
 
-    g.drawLine(x + 78, y + 55, x + 80, y + 50);
-    g.drawLine(x + 82, y + 55, x + 80, y + 50);
-    g.drawLine(x + 190, y + AbstractTtlGate.PIN_HEIGHT, x + 190, y + 60);
-    g.drawLine(x + 180, y + 60, x + 190, y + 60);
-    g.drawLine(x + 180, y + 60, x + 180, y + 70);
-    g.drawLine(x + 80, y + 70, x + 180, y + 70);
-    g.drawLine(x + 80, y + 55, x + 80, y + 70);
-    g.drawLine(x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + 60);
-    g.drawLine(x + 10, y + 60, x + 70, y + 60);
-    g.drawLine(x + 70, y + 59, x + 70, y + 60);
+    IecDiagram.wire(g, x + 78, y + 55, x + 80, y + 50);
+    IecDiagram.wire(g, x + 82, y + 55, x + 80, y + 50);
+    IecDiagram.wire(g, x + 190, y + AbstractTtlGate.PIN_HEIGHT, x + 190, y + 60);
+    IecDiagram.wire(g, x + 180, y + 60, x + 190, y + 60);
+    IecDiagram.wire(g, x + 180, y + 60, x + 180, y + 70);
+    IecDiagram.wire(g, x + 80, y + 70, x + 180, y + 70);
+    IecDiagram.wire(g, x + 80, y + 55, x + 80, y + 70);
+    IecDiagram.wire(g, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + 60);
+    IecDiagram.wire(g, x + 10, y + 60, x + 70, y + 60);
+    IecDiagram.wire(g, x + 70, y + 59, x + 70, y + 60);
 
     g.rotate(-Math.PI / 2, x, y);
     if (hasWe) {
@@ -127,10 +125,10 @@ public class AbstractOctalFlops extends AbstractTtlGate {
     }
     g.rotate(Math.PI / 2, x, y);
     for (int i = 0; i < 8; i++) {
-      g.drawLine(x + 95 + i * 10, y + 20, x + 95 + i * 10, y + 25);
-      g.drawLine(x + 95 + i * 10, y + 20, x + 95 + i * 10 + 3, y + 17);
-      g.drawLine(x + 95 + i * 10, y + 55, x + 95 + i * 10, y + 60);
-      g.drawLine(x + 95 + i * 10, y + 60, x + 95 + i * 10 + 3, y + 63);
+      IecDiagram.wire(g, x + 95 + i * 10, y + 20, x + 95 + i * 10, y + 25);
+      IecDiagram.wire(g, x + 95 + i * 10, y + 20, x + 95 + i * 10 + 3, y + 17);
+      IecDiagram.wire(g, x + 95 + i * 10, y + 55, x + 95 + i * 10, y + 60);
+      IecDiagram.wire(g, x + 95 + i * 10, y + 60, x + 95 + i * 10 + 3, y + 63);
     }
     final var dincr = new int[] {20, 60, 20, 0};
     var dpos1 = 50;
@@ -139,32 +137,31 @@ public class AbstractOctalFlops extends AbstractTtlGate {
     var qpos1 = 30;
     var qpos2 = 170;
     for (var i = 0; i < 4; i++) {
-      g.drawLine(x + dpos1, y + height - AbstractTtlGate.PIN_HEIGHT, x + dpos1, y + 66);
-      g.drawLine(x + dpos1, y + 66, x + dpos1 + 3, y + 63);
+      IecDiagram.wire(g, x + dpos1, y + height - AbstractTtlGate.PIN_HEIGHT, x + dpos1, y + 66);
+      IecDiagram.wire(g, x + dpos1, y + 66, x + dpos1 + 3, y + 63);
       dpos1 += dincr[i];
-      g.drawLine(x + dpos2, y + AbstractTtlGate.PIN_HEIGHT, x + dpos2, y + 10);
-      g.drawLine(x + dpos2, y + 10, x + dpos2 + 3, y + 13);
+      IecDiagram.wire(g, x + dpos2, y + AbstractTtlGate.PIN_HEIGHT, x + dpos2, y + 10);
+      IecDiagram.wire(g, x + dpos2, y + 10, x + dpos2 + 3, y + 13);
       dpos2 -= dincr[i];
-      g.drawLine(x + qpos1, y + height - AbstractTtlGate.PIN_HEIGHT, x + qpos1, y + 70);
-      g.drawLine(x + qpos1, y + 70, x + qpos1 + 3, y + 67);
+      IecDiagram.wire(g, x + qpos1, y + height - AbstractTtlGate.PIN_HEIGHT, x + qpos1, y + 70);
+      IecDiagram.wire(g, x + qpos1, y + 70, x + qpos1 + 3, y + 67);
       qpos1 += qincr[i];
-      g.drawLine(x + qpos2, y + AbstractTtlGate.PIN_HEIGHT, x + qpos2, y + 14);
-      g.drawLine(x + qpos2, y + 14, x + qpos2 + 3, y + 17);
+      IecDiagram.wire(g, x + qpos2, y + AbstractTtlGate.PIN_HEIGHT, x + qpos2, y + 14);
+      IecDiagram.wire(g, x + qpos2, y + 14, x + qpos2 + 3, y + 17);
       qpos2 -= qincr[i];
     }
     g.setStroke(new BasicStroke(2));
-    g.drawLine(x + 33, y + 17, x + 173, y + 17);
-    g.drawLine(x + 33, y + 67, x + 173, y + 67);
-    g.drawLine(x + 30, y + 20, x + 33, y + 17);
-    g.drawLine(x + 30, y + 64, x + 33, y + 67);
-    g.drawLine(x + 30, y + 20, x + 30, y + 64);
-    g.drawLine(x + 53, y + 13, x + 153, y + 13);
-    g.drawLine(x + 53, y + 63, x + 168, y + 63);
-    g.drawLine(x + 46, y + 20, x + 53, y + 13);
-    g.drawLine(x + 46, y + 57, x + 53, y + 63);
-    g.drawLine(x + 46, y + 20, x + 46, y + 57);
+    IecDiagram.wire(g, x + 33, y + 17, x + 173, y + 17);
+    IecDiagram.wire(g, x + 33, y + 67, x + 173, y + 67);
+    IecDiagram.wire(g, x + 30, y + 20, x + 33, y + 17);
+    IecDiagram.wire(g, x + 30, y + 64, x + 33, y + 67);
+    IecDiagram.wire(g, x + 30, y + 20, x + 30, y + 64);
+    IecDiagram.wire(g, x + 53, y + 13, x + 153, y + 13);
+    IecDiagram.wire(g, x + 53, y + 63, x + 168, y + 63);
+    IecDiagram.wire(g, x + 46, y + 20, x + 53, y + 13);
+    IecDiagram.wire(g, x + 46, y + 57, x + 53, y + 63);
+    IecDiagram.wire(g, x + 46, y + 20, x + 46, y + 57);
     g.setStroke(new BasicStroke(1));
-    drawState(g, x, y, (TtlRegisterData) painter.getData());
   }
 
   @Override
@@ -216,19 +213,6 @@ public class AbstractOctalFlops extends AbstractTtlGate {
     state.setPort(13, data.getValue().get(5), 8);
     state.setPort(14, data.getValue().get(6), 8);
     state.setPort(17, data.getValue().get(7), 8);
-  }
-
-  private void drawState(Graphics2D g, int x, int y, TtlRegisterData state) {
-    if (state == null) return;
-    g.rotate(-Math.PI / 2, x, y);
-    for (var i = 0; i < 8; i++) {
-      g.setColor(state.getValue().get(i).getColor());
-      g.fillOval(x - 44, y + 91 + i * 10, 8, 8);
-      g.setColor(Color.WHITE);
-      GraphicsUtil.drawCenteredText(g, state.getValue().get(i).toDisplayString(), x - 41, y + 94 + i * 10);
-    }
-    g.rotate(-Math.PI / 2, x, y);
-    g.setColor(Color.BLACK);
   }
 
   @Override

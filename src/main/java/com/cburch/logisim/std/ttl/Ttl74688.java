@@ -157,56 +157,54 @@ public class Ttl74688 extends AbstractTtlGate {
     final var enableBack = y + 22;
     final var enableTipY = enableBack - span / 2;
     drawAndFacingUp(g, enableLeft, enableTipY, enableRight);
-    g.drawLine(andTip, andMid, resultIn, andMid);
-    g.drawLine(resultIn, andMid, resultIn, enableBack);
+    IecDiagram.wire(g, andTip, andMid, resultIn, andMid);
+    IecDiagram.wire(g, resultIn, andMid, resultIn, enableBack);
 
     final var enableX = x + 10;
-    g.drawOval(nEIn - 2, enableBack, 4, 4);
-    g.drawLine(nEIn, enableBack + 4, nEIn, y + 34);
-    g.drawLine(nEIn, y + 34, enableX, y + 34);
-    g.drawLine(enableX, y + 34, enableX, pinBottom);
+    IecDiagram.bubble(g, nEIn - 2 + (4) / 2, enableBack + (4) / 2);
+    IecDiagram.wire(g, nEIn, enableBack + 4, nEIn, y + 34);
+    IecDiagram.wire(g, nEIn, y + 34, enableX, y + 34);
+    IecDiagram.wire(g, enableX, y + 34, enableX, pinBottom);
 
     final var outputX = x + 30;
-    g.drawOval(outX - 2, enableTipY - 4, 4, 4);
-    g.drawLine(outX, enableTipY - 4, outputX, enableTipY - 4);
-    g.drawLine(outputX, enableTipY - 4, outputX, pinTop);
+    IecDiagram.bubble(g, outX - 2 + (4) / 2, enableTipY - 4 + (4) / 2);
+    IecDiagram.wire(g, outX, enableTipY - 4, outputX, enableTipY - 4);
+    IecDiagram.wire(g, outputX, enableTipY - 4, outputX, pinTop);
   }
 
   /** AND gate with its output tip on the left and the input back on the right. */
   private static void drawAndFacingLeft(Graphics g, int tipX, int top, int bottom) {
     final var span = bottom - top;
-    g.drawArc(tipX, top, span, span, 90, 180);
-    g.drawLine(tipX + span / 2, top, tipX + span / 2, bottom);
+    IecDiagram.and(g, tipX, top + span / 2, span / 2, span, com.cburch.logisim.data.Direction.WEST, false);
   }
 
   /** AND gate with its output tip toward the top pins and the input back below that. */
   private static void drawAndFacingUp(Graphics g, int left, int tipY, int right) {
     final var span = right - left;
-    g.drawArc(left, tipY, span, span, 0, 180);
-    g.drawLine(left, tipY + span / 2, right, tipY + span / 2);
+    IecDiagram.and(g, left + span / 2, tipY, span / 2, span, com.cburch.logisim.data.Direction.NORTH, false);
   }
 
   /** One equality result, from the cell to its own input on the AND gate. */
   private static void routeToGate(Graphics g, int center, int cellEdge, int lane, int gateEdge) {
-    g.drawLine(center, cellEdge, center, lane);
-    g.drawLine(gateEdge, lane, center, lane);
+    IecDiagram.wire(g, center, cellEdge, center, lane);
+    IecDiagram.wire(g, gateEdge, lane, center, lane);
   }
 
   /** One P/Q pair. Both leads are the same length and the equals mark is centered in the cell. */
   private static void drawEqualCell(
       Graphics g, int center, int top, boolean inputsFromBottom, int pinY) {
     final var size = 6;
-    g.drawRect(center - size / 2, top, size, size);
-    g.drawLine(center - 1, top + 2, center + 1, top + 2);
-    g.drawLine(center - 1, top + 4, center + 1, top + 4);
+    IecDiagram.block(g, center - size / 2, top, size, size, "");
+    IecDiagram.wire(g, center - 1, top + 2, center + 1, top + 2);
+    IecDiagram.wire(g, center - 1, top + 4, center + 1, top + 4);
     final var edge = inputsFromBottom ? top + size : top;
     final var lane = inputsFromBottom ? edge + 3 : edge - 3;
     for (var side : new int[] {-1, 1}) {
       final var pin = center + side * 10;
       final var entry = center + side * 2;
-      g.drawLine(pin, pinY, pin, lane);
-      g.drawLine(pin, lane, entry, lane);
-      g.drawLine(entry, lane, entry, edge);
+      IecDiagram.wire(g, pin, pinY, pin, lane);
+      IecDiagram.wire(g, pin, lane, entry, lane);
+      IecDiagram.wire(g, entry, lane, entry, edge);
     }
   }
 

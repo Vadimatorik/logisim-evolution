@@ -30,17 +30,23 @@ The rectangle sits behind the output. When the output is negated, the bubble is 
 
 Inputs use `INPUT_PITCH`, 10 pixels, which is the narrow-gate pitch in `AbstractGate` (gate size below 40). `inputOffset(index, count)` is the Y of that input relative to the output axis. Two inputs are at −10 and +10. Three are at −10, 0, and +10. Four are at −20, −10, +10, and +20. An even count skips the center, so the axis stays between inputs. The body height on the input rows is 10 times the input count rounded up to an odd number, which is how `AbstractGate.getOffsetBounds` grows the rectangle.
 
-`bubble` and `node` share one diameter, 4 pixels. `bubble` is the outline. `node` is filled. `wire` draws one orthogonal polyline through the coordinates it is given.
+`bubble` and `node` share one diameter, 2 pixels. `bubble` is the outline. `node` is filled. `wire` draws one orthogonal polyline through the coordinates it is given. `bus` draws that same polyline two pixels wide. One call is one bus, so the corner stays joined. The run continues one pixel past an outermost tap. A thin wire does not meet the axis at a right angle: `busTap` draws a 45° entry, and the thin wire stops at the outer end of that entry.
 
 `openCollector` is the diamond with a bar. The point is where the wire meets the mark, and the diamond extends in the output direction. `Drawgates.paintOpenCollector` draws this mark facing east.
 
 `block` is a rectangle with a label, placed by its top-left corner. The labels on the sheet, `D`, `JK`, `C1`, and `1D`, are the ones a flip-flop or counter cell uses. An empty label draws the rectangle only.
 
-`dynamicInput` is the IEC edge-triggered input. The point is the middle of a block edge, and the direction points into the block. The triangle sits on that edge.
+`dynamicInput` is the IEC edge-triggered input. The point is the middle of a block edge, and the direction points into the block. The triangle is 3 by 4 pixels and sits on that edge. Only the clock wire ends there.
+
+`controlledBuffer` is a triangle. The tip is the output and the base is the data input. The control lead leaves the middle of one slant and ends at local `(-depth/2, ±span/2)`, where the enable wire stops. That slant is the third side: not the base and not the tip.
+
+`triangle` is the shaped buffer. The tip is the output point, the base is `depth` back toward the inputs, and `halfHeight` is half the base. The sides are straight. 74365 draws its six buffers with this mark.
+
+`pulse` is the shelf drawn inside a monostable.
 
 ## What each row shows ##
 
-**Internal size 6×12, output east.** `and`, `or`, `xor`, `buffer`, and `inverter` at the size of one gate inside a repeated TTL cell. 6 by 12 is `Ttl7405.GATE_DEPTH` and `Ttl7405.GATE_SPAN`. The input and output pins of that cell are 20 pixels apart, so the body stays this short and the input lead is horizontal.
+**Internal size, output east.** `and`, `or`, `xor`, `buffer`, and `inverter` at `Ttl7405.GATE_DEPTH` by `Ttl7405.GATE_SPAN`. Those two numbers are fixed for the 7405 cell. They do not change with the package height or the label. The qualifier font starts two points larger than the box proportion and shrinks only when the glyphs would leave the rectangle.
 
 **Larger 28×20, output east.** The same five methods at a size that is easier to read. The qualifier grows with the rectangle and stops once it fits.
 
@@ -50,18 +56,24 @@ Inputs use `INPUT_PITCH`, 10 pixels, which is the narrow-gate pitch in `Abstract
 
 **Marks.** `bubble`, `node`, and `openCollector` facing east, north, south, and west.
 
-**Wire.** One polyline and a `node` on a corner.
+**Wire.** One polyline and a `node` on a corner. The `bus` cell is the same path at the wider stroke, extended past its end taps, with each tap entering at 45°.
 
 **Block.** `block` with the labels `D`, `JK`, `C1`, and `1D`.
 
 **Dynamic input.** An empty `block` with `dynamicInput` on the east, north, south, and west edge.
 
+**Triangle.** `triangle` facing east, north, south, and west. This is the shaped buffer used by 74365, depth 12 and half-height 5.
+
+**Controlled buffer.** `controlledBuffer` facing east. The data wire meets the middle of the base, and the enable wire meets the end of the lead on the lower slant.
+
+**Pulse.** One `pulse` shelf.
+
 **2 inputs, 3 inputs, 4 inputs.** `and`, `or`, and `xor` on the 10px grid, depth 20, output east. The body is 30 pixels tall for two and three inputs and 50 pixels tall for four. Each input is a short wire into the left side at `inputOffset`.
 
-**Negated inputs.** A 2-input `and` with a bubble on the upper input, and the same gate with a bubble on both inputs. The bubble is the shared 4px `bubble`, sitting outside the rectangle on that input's axis.
+**Negated inputs.** A 2-input `and` with a bubble on the upper input, and the same gate with a bubble on both inputs. The bubble is the shared 2px `bubble`, sitting outside the rectangle on that input's axis.
 
-**7405 inverter cell.** The lower and upper gate drawn by `Ttl7405.paintInverterCell`, which is what `paintInternal` repeats across the six outputs. The input pin is at `x + 10` and the output pin is at `x + 30`. The input wire runs along the pin column, then horizontally into the left side of the rectangle. The output wire starts at the outside of the bubble and turns down or up at the output pin. The open-collector diamond is to the right of that pin, from `x + 40` to `x + 46`, joined by a horizontal stub. The vertical pin wire does not run through the diamond.
+**7405 inverter cell.** The lower and upper gate drawn by `Ttl7405.paintInverterCell`, which is what `paintInternal` repeats across the six outputs. The input pin is at `x + 10` and the output pin is at `x + 30`. The input wire runs along the pin column, then horizontally into the left side of the rectangle. The wire leaves the bubble, runs right, and turns down at the output pin `x + 30`. It stops at that corner. The open-collector diamond stays to the right of the bend, at `x + 32`, and no wire is drawn out to it.
 
 ## Where this is used ##
 
-`Ttl7405` is the component drawn with `IecDiagram`. The other TTL classes still call `Drawgates`. New internal diagrams should use `IecDiagram`; the steps are in [Implementing TTL components](implementing_ttl_components.md).
+`IecDiagram` draws the internal diagrams of 7400, 7402, 7404, 7405, 7408, 7410, 7411, 7413, 7414, 7418, 7419, 7420, 7421, 7424, 7427, 7430, 7432, 7434, 7436, 7438, 7442, 7443, 7444, 7447, 7451, 7454, 7458, 7464, 7474, 7476, 7485, 7486, 7487, 7493, 74123, 74125, 74132, 74138, 74151, 74153, 74161, 74190, 74194, 74240, 74241, 74244, 74245, 74266, 74273, 74283, 74365, 74377, 74390, 74393, 744017, 74541, 74594, 74595, 74640, 74688 and 747266. The steps for a new diagram are in [Implementing TTL components](implementing_ttl_components.md).

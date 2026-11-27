@@ -9,9 +9,11 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.util.LineBuffer;
+import java.awt.Graphics;
 
 public class Ttl7402 extends AbstractTtlGate {
   /**
@@ -44,15 +46,16 @@ public class Ttl7402 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     final var g = painter.getGraphics();
-    final var portwidth = 18;
-    final var portheight = 15;
-    final var youtput = y + (up ? 20 : 40);
-    Drawgates.paintOr(g, x + 20, youtput, portwidth - 4, portheight, true, true);
-    // output line
-    Drawgates.paintOutputgate(g, x + 10, y, x + 16, youtput, up, height);
-    // input lines
-    Drawgates.paintDoubleInputgate(
-        g, x + 50, y, x + 16 + portwidth, youtput, portheight, up, true, height);
+    final var yOut = y + (up ? 20 : 40);
+    final var pinY = y + (up ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
+    final var outPin = x + 10;
+    final var depth = 16;
+    final var outX = outPin + 4 + IecDiagram.MARK / 2;
+    IecDiagram.or(g, outX, yOut, depth, 16, Direction.WEST, true);
+    final var inEdge = outX + depth;
+    IecDiagram.wire(g, outPin, pinY, outPin, yOut, outX - IecDiagram.MARK / 2, yOut);
+    IecDiagram.wire(g, x + 30, pinY, x + 30, yOut - 5, inEdge, yOut - 5);
+    IecDiagram.wire(g, x + 50, pinY, x + 50, yOut + 5, inEdge, yOut + 5);
   }
 
   @Override

@@ -9,11 +9,10 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import com.cburch.logisim.prefs.AppPreferences;
-import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Graphics;
 
 /**
@@ -30,6 +29,18 @@ public class Ttl74266 extends AbstractTtlGate {
    * <p>Identifier value must MUST be unique string among all tools.
    */
   public static final String _ID = "74266";
+
+  /** Distance from the bubble center back to the input side. */
+  private static final int GATE_DEPTH = 14;
+
+  /** Length of the input side. */
+  private static final int GATE_SPAN = 16;
+
+  /** Inputs sit this far off the output axis, inside the rectangle. */
+  private static final int INPUT_OFFSET = 5;
+
+  /** Bubble center back from the output-pin column. The outgoing wire starts at the bubble edge. */
+  private static final int OUTPUT_STUB = 4;
 
   private static final String[] PORT_NAMES = {
     "1A", "1B", "1Y", "2Y", "2A", "2B", "3A", "3B", "3Y", "4Y", "4A", "4B"
@@ -50,8 +61,8 @@ public class Ttl74266 extends AbstractTtlGate {
   }
 
   /**
-   * One XNOR. {@code nearX} is the input pin closer to {@code outX}. The output faces that pin;
-   * both inputs use the opposite face. The open-collector mark sits beside the output pin.
+   * One open-collector XNOR. {@code nearX} is the input pin closer to {@code outX}. The output
+   * faces that pin. The diamond sits beside the bend into the pin, and no wire is drawn out to it.
    */
   private static void drawXnor(
       Graphics g,
@@ -64,40 +75,24 @@ public class Ttl74266 extends AbstractTtlGate {
       boolean outputRight) {
     final var cy = y + (up ? 21 : height - 21);
     final var pinY = y + (up ? PIN_HEIGHT : height - PIN_HEIGHT);
-    final var gateWidth = 18;
-    final var gateHeight = 16;
-    final int outputEdge = outputRight ? outX - 6 : outX + 10;
-    final int inputEdge = outputRight ? outputEdge - gateWidth : outputEdge + gateWidth;
-    final int jogX = outputRight ? inputEdge - 4 : inputEdge + 4;
-    final int farY = up ? cy + 4 : cy - 4;
-    final int nearY = up ? cy - 4 : cy + 4;
-    final int jogY = up ? pinY + 3 : pinY - 3;
-    final var rectangular =
-        AppPreferences.GATE_SHAPE.get().equals(AppPreferences.SHAPE_RECTANGULAR);
-    if (outputRight) {
-      Drawgates.paintXor(g, outputEdge, cy, gateWidth, gateHeight, false);
-    } else if (rectangular) {
-      g.drawRect(outputEdge, cy - gateHeight / 2, gateWidth, gateHeight);
-      GraphicsUtil.drawCenteredText(g, "=1", outputEdge + gateWidth / 2, cy);
-    } else {
-      Drawgates.paintOr(g, outputEdge, cy, gateWidth, gateHeight, false, true);
-      GraphicsUtil.drawCenteredArc(g, outputEdge + 32, cy, 15, 153, 54);
-    }
-    if (outputRight) {
-      g.drawOval(outputEdge, cy - 1, 2, 2);
-      g.drawLine(outputEdge + 2, cy, outX, cy);
-    } else {
-      g.drawOval(outputEdge - 2, cy - 1, 2, 2);
-      g.drawLine(outputEdge - 2, cy, outX, cy);
-    }
-    g.drawLine(outX, cy, outX, pinY);
-    Drawgates.paintOpenCollector(g, outX + 2, up ? cy - 7 : cy + 7);
-    g.drawLine(farX, pinY, farX, farY);
-    g.drawLine(farX, farY, inputEdge, farY);
-    g.drawLine(nearX, pinY, nearX, jogY);
-    g.drawLine(nearX, jogY, jogX, jogY);
-    g.drawLine(jogX, jogY, jogX, nearY);
-    g.drawLine(jogX, nearY, inputEdge, nearY);
+    final var towardPin = outputRight ? 1 : -1;
+    final var output = outputRight ? Direction.EAST : Direction.WEST;
+    final var bubbleX = outX - towardPin * OUTPUT_STUB;
+    IecDiagram.xor(g, bubbleX, cy, GATE_DEPTH, GATE_SPAN, output, true);
+    final var bubbleEdge = bubbleX + towardPin * IecDiagram.MARK / 2;
+    IecDiagram.wire(g, bubbleEdge, cy, outX, cy, outX, pinY);
+    // Diamond points right and sits on its own output column. Upper marks drop toward the gate;
+    // lower marks rise off the pin line.
+    final var collectorX = outX + (outputRight ? 2 : -6);
+    final var gateOuter = cy + (up ? -GATE_SPAN / 2 : GATE_SPAN / 2);
+    final var collectorY = up ? gateOuter + 3 : gateOuter + 1;
+    IecDiagram.openCollector(g, collectorX, collectorY, Direction.EAST);
+
+    final var inputSide = bubbleX - towardPin * GATE_DEPTH;
+    final var farY = up ? cy + INPUT_OFFSET : cy - INPUT_OFFSET;
+    final var nearY = up ? cy - INPUT_OFFSET : cy + INPUT_OFFSET;
+    IecDiagram.wire(g, farX, pinY, farX, farY, inputSide, farY);
+    IecDiagram.wire(g, nearX, pinY, nearX, nearY, inputSide, nearY);
   }
 
   @Override
