@@ -87,50 +87,96 @@ public class AbstractOctalBuffers extends AbstractTtlGate {
     }
   }
 
+  /**
+   * Each channel is a plain buffer on the enable pin, with a bubble when that enable is active
+   * low. Its output is the shared rail. Each data buffer takes the rail on one slant.
+   */
   private void drawBuffers(Graphics g, int x, int y, int height) {
     final var top = y + AbstractTtlGate.PIN_HEIGHT;
     final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
-    final var rail1 = y + height - 28;
+    drawLowerChannel(g, x, y, height, top, bottom);
+    drawUpperChannel(g, x, y, height, top, bottom);
+  }
+
+  /** Channel 1: inputs on the bottom, outputs on the top, enable from pin 1. */
+  private void drawLowerChannel(Graphics g, int x, int y, int height, int top, int bottom) {
+    final var depth = 6;
+    final var span = 8;
+    final var rail = y + height - 28;
+    final var approach = y + height - 10;
+    final var gateTipX = x + 20;
+    final var gateTipY = y + height - 25;
+    final var gateDepth = 8;
+    IecDiagram.triangle(g, gateTipX, gateTipY, gateDepth, 5, Direction.NORTH);
+    final var gateBase = IecDiagram.baseCenter(gateTipX, gateTipY, gateDepth, Direction.NORTH);
     if (ch1EnableInverted) {
-      IecDiagram.bubble(g, x + 20, y + height - 15);
-      IecDiagram.wire(g, x + 10, bottom, x + 10, y + height - 10, x + 18, y + height - 10);
-      IecDiagram.wire(g, x + 22, y + height - 15, x + 20, rail1);
+      IecDiagram.bubble(g, gateBase[0], gateBase[1] + IecDiagram.MARK / 2);
+      IecDiagram.wire(
+          g, x + 10, bottom, x + 10, approach, gateBase[0], approach, gateBase[0], gateBase[1] + IecDiagram.MARK);
     } else {
-      IecDiagram.wire(g, x + 10, bottom, x + 10, y + height - 10, x + 20, y + height - 10, x + 20, rail1);
+      IecDiagram.wire(g, x + 10, bottom, x + 10, approach, gateBase[0], approach, gateBase[0], gateBase[1]);
     }
-    IecDiagram.wire(g, x + 20, rail1, x + 155, rail1);
+    final var lastLead = IecDiagram.leadEnd(x + 160, y + height - 22, depth, span, Direction.NORTH, false);
+    IecDiagram.wire(g, gateTipX, gateTipY, gateTipX, rail, lastLead[0], rail);
     for (var i = x + 30; i < x + 190; i += 40) {
-      IecDiagram.triangle(g, i + 10, y + height - 22, 6, 4, Direction.NORTH);
-      IecDiagram.wire(g, i, bottom, i, y + height - 10, i + 10, y + height - 10, i + 10, y + height - 28);
-      if (i < x + 150) IecDiagram.node(g, i + 5, rail1);
-      IecDiagram.wire(g, i + 5, rail1, i + 8, y + height - 20);
-      if (ch1OutputInverted) {
-        IecDiagram.bubble(g, i + 10, y + height - 24);
-        IecDiagram.wire(g, i + 10, y + height - 25, i + 10, y + 10, i + 20, y + 10, i + 20, top);
-      } else {
-        IecDiagram.wire(g, i + 10, y + height - 22, i + 10, y + 10, i + 20, y + 10, i + 20, top);
-      }
+      final var tipX = i + 10;
+      final var tipY = y + height - 22;
+      drawDataBuffer(g, tipX, tipY, Direction.NORTH, false, ch1OutputInverted);
+      final var base = IecDiagram.baseCenter(tipX, tipY, depth, Direction.NORTH);
+      IecDiagram.wire(g, i, bottom, i, approach, base[0], approach, base[0], base[1]);
+      final var lead = IecDiagram.leadEnd(tipX, tipY, depth, span, Direction.NORTH, false);
+      if (i < x + 150) IecDiagram.node(g, lead[0], rail);
+      IecDiagram.wire(g, lead[0], rail, lead[0], lead[1]);
+      final var out = IecDiagram.outputContact(tipX, tipY, Direction.NORTH, ch1OutputInverted);
+      IecDiagram.wire(g, out[0], out[1], out[0], y + 10, i + 20, y + 10, i + 20, top);
     }
-    final var rail2 = y + 28;
+  }
+
+  /** Channel 2: inputs on the top, outputs on the bottom, enable from pin 19. */
+  private void drawUpperChannel(Graphics g, int x, int y, int height, int top, int bottom) {
+    final var depth = 6;
+    final var span = 8;
+    final var rail = y + 28;
+    final var gateTipX = x + 30;
+    final var gateTipY = y + 25;
+    final var gateDepth = 8;
+    IecDiagram.triangle(g, gateTipX, gateTipY, gateDepth, 5, Direction.SOUTH);
+    final var gateBase = IecDiagram.baseCenter(gateTipX, gateTipY, gateDepth, Direction.SOUTH);
     if (ch2EnableInverted) {
-      IecDiagram.bubble(g, x + 30, y + 15);
-      IecDiagram.wire(g, x + 30, top, x + 30, y + 13);
-      IecDiagram.wire(g, x + 30, y + 17, x + 30, rail2);
+      IecDiagram.bubble(g, gateBase[0], gateBase[1] - IecDiagram.MARK / 2);
+      IecDiagram.wire(g, x + 30, top, x + 30, gateBase[1] - IecDiagram.MARK);
     } else {
-      IecDiagram.wire(g, x + 30, top, x + 30, rail2);
+      IecDiagram.wire(g, x + 30, top, x + 30, gateBase[1]);
     }
-    IecDiagram.wire(g, x + 30, rail2, x + 175, rail2);
+    final var lastLead = IecDiagram.leadEnd(x + 180, y + 22, depth, span, Direction.SOUTH, true);
+    IecDiagram.wire(g, gateTipX, gateTipY, gateTipX, rail, lastLead[0], rail);
     for (var i = x + 70; i < x + 230; i += 40) {
-      IecDiagram.triangle(g, i - 10, y + 22, 6, 4, Direction.SOUTH);
-      IecDiagram.wire(g, i, top, i, y + 10, i - 10, y + 10, i - 10, y + 16);
-      if (i < x + 190) IecDiagram.node(g, i - 15, rail2);
-      IecDiagram.wire(g, i - 15, rail2, i - 12, y + 20);
-      if (ch2OutputInverted) {
-        IecDiagram.bubble(g, i - 10, y + 24);
-        IecDiagram.wire(g, i - 10, y + 25, i - 10, y + height - 10, i - 20, y + height - 10, i - 20, bottom);
-      } else {
-        IecDiagram.wire(g, i - 10, y + 22, i - 10, y + height - 10, i - 20, y + height - 10, i - 20, bottom);
-      }
+      final var tipX = i - 10;
+      final var tipY = y + 22;
+      drawDataBuffer(g, tipX, tipY, Direction.SOUTH, true, ch2OutputInverted);
+      final var base = IecDiagram.baseCenter(tipX, tipY, depth, Direction.SOUTH);
+      IecDiagram.wire(g, i, top, i, y + 10, base[0], y + 10, base[0], base[1]);
+      final var lead = IecDiagram.leadEnd(tipX, tipY, depth, span, Direction.SOUTH, true);
+      if (i < x + 190) IecDiagram.node(g, lead[0], rail);
+      IecDiagram.wire(g, lead[0], rail, lead[0], lead[1]);
+      final var out = IecDiagram.outputContact(tipX, tipY, Direction.SOUTH, ch2OutputInverted);
+      IecDiagram.wire(g, out[0], out[1], out[0], y + height - 10, i - 20, y + height - 10, i - 20, bottom);
+    }
+  }
+
+  private static void drawDataBuffer(
+      Graphics g,
+      int tipX,
+      int tipY,
+      Direction facing,
+      boolean controlPositive,
+      boolean outputInverted) {
+    final var depth = 6;
+    final var span = 8;
+    if (outputInverted) {
+      IecDiagram.controlledInverter(g, tipX, tipY, depth, span, facing, controlPositive);
+    } else {
+      IecDiagram.controlledBuffer(g, tipX, tipY, depth, span, facing, controlPositive);
     }
   }
 

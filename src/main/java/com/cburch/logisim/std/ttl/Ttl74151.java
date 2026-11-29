@@ -9,11 +9,11 @@
 
 package com.cburch.logisim.std.ttl;
 
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 
-import java.awt.BasicStroke;
 import java.awt.Graphics2D;
 
 /**
@@ -77,58 +77,105 @@ public class Ttl74151 extends AbstractTtlGate {
     super.paintBase(painter, false, false);
 
     final var g = (Graphics2D) painter.getGraphics();
+    final var pinTop = y + PIN_HEIGHT;
+    final var pinBot = y + height - PIN_HEIGHT;
 
-    // D0..D1
-    for (var i = 0; i <= 1; i++) {
-      // D0
-      IecDiagram.wire(g, x + 70 - i * 20, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70 - i * 20, y + 47 + i * 3, x + 34 - i * 2, y + 47 + i * 3, x + 34 - i * 2, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
-    }
+    // Narrower than the old 90×15 block and lifted off the bottom pins, so the leads
+    // clear columns 1, 10 and 12 and the inverted output can stub away from the wall.
+    final var bodyLeft = x + 42;
+    final var bodyTop = y + 27;
+    final var bodyWidth = 76;
+    final var bodyHeight = 13;
+    final var bodyRight = bodyLeft + bodyWidth;
+    final var bodyBottom = bodyTop + bodyHeight;
+    // Same inset mux() uses for eight inputs: 10/20 of the depth.
+    final var lean = 10 * bodyHeight / 20;
+    final var inX = new int[8];
+    for (var i = 0; i < inX.length; i++) inX[i] = x + 48 + i * 8;
 
-    // D2..D3
-    for (var i = 2; i <= 3; i++) {
-      // D2
-      IecDiagram.wire(g, x + 70 - i * 20, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70 - i * 20, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
-    }
+    // Tracks step by 2. A horizontal stays above every stub it crosses.
+    // D7..D4 drop from the top pins, D3 and D2 rise from the bottom.
+    lead(g, x + 90, pinTop, y + 10, inX[7], bodyTop);
+    lead(g, x + 70, pinTop, y + 12, inX[6], bodyTop);
+    lead(g, x + 50, pinTop, y + 14, inX[5], bodyTop);
+    lead(g, x + 30, pinTop, y + 16, inX[4], bodyTop);
+    lead(g, x + 10, pinBot, y + 18, inX[3], bodyTop);
+    lead(g, x + 30, pinBot, y + 20, inX[2], bodyTop);
 
-    // D4..D7
-    for (var i = 4; i <= 7; i++) {
-      IecDiagram.wire(g, x - 50 + i * 20, y + AbstractTtlGate.PIN_HEIGHT, x - 50 + i * 20, y + 27 - i * 2, x + 45 + i * 10, y + 27 - i * 2, x + 45 + i * 10, y + 29);
-    }
+    // D1 is the outer lane, D0 the inner one. The outer lead turns lower, so it
+    // passes under the inner lane instead of landing on it.
+    final var lane1 = x + 34;
+    final var lane0 = x + 38;
+    IecDiagram.wire(
+        g, x + 50, pinBot, x + 50, y + 50, lane1, y + 50, lane1, y + 22, inX[1], y + 22, inX[1], bodyTop);
+    IecDiagram.wire(
+        g, x + 70, pinBot, x + 70, y + 48, lane0, y + 48, lane0, y + 24, inX[0], y + 24, inX[0], bodyTop);
 
-    // Y
-    IecDiagram.wire(g, x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 50, x + 75, y + 50, x + 75, y + 44);
+    final var busY = y + 11;
+    IecDiagram.bus(g, x + 112, busY, x + 148, busY);
+    IecDiagram.wire(g, x + 110, pinTop, x + 110, y + 9, x + 112, busY);
+    IecDiagram.wire(g, x + 130, pinTop, x + 130, y + 9, x + 132, busY);
+    IecDiagram.wire(g, x + 150, pinTop, x + 150, y + 9, x + 148, busY);
 
-    // W
-    IecDiagram.wire(g, x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 47, x + 85, y + 47, x + 85, y + 46);
-    IecDiagram.bubble(g, x + 84 + (2) / 2, y + 44 + (2) / 2);
+    IecDiagram.mux(g, bodyLeft, bodyTop, bodyWidth, bodyHeight, 8, 3, Direction.SOUTH);
 
-    // Mux
-    IecDiagram.block(g, x + 35, y + 29, 90, 15, "MUX");
+    final var row = bodyTop + 6;
+    for (var i = 0; i < inX.length; i++) drawCentered(g, Integer.toString(i), inX[i], row);
+    final var select = drawInsideRight(g, "S", bodyRight, bodyTop, lean, bodyHeight, row);
+    final var enable = drawInsideRight(g, "E", bodyRight, bodyTop, lean, bodyHeight, bodyBottom - 1);
 
-    for (var i = 0; i <= 7; i++) {
-      g.drawString(Integer.toString(i), x + 43 + i * 10, y + 34);
-    }
+    // After the outline, so the branch crosses the slant. One pixel into the glyph, so the
+    // thick stroke meets S instead of stopping on the empty side of the letter.
+    IecDiagram.bus(g, x + 134, busY, x + 134, select[1], select[0] - 1, select[1]);
 
-    g.drawString("S", x + 119, y + 36);
-    g.drawString("E", x + 116, y + 43);
+    final var stubY = y + 45;
+    final var trueX = x + 80;
+    IecDiagram.wire(g, trueX, bodyBottom, trueX, stubY, x + 90, stubY, x + 90, pinBot);
 
-    // Enable
-    IecDiagram.wire(g, x + 130, y + height - AbstractTtlGate.PIN_HEIGHT, x + 130, y + 41, x + 123, y + 41);
-    IecDiagram.bubble(g, x + 121 + (2) / 2, y + 40 + (2) / 2);
+    // Inverted output. The bubble is the usual mark; the stub turns aside and only then drops to pin 6.
+    final var invertX = x + 98;
+    IecDiagram.bubble(g, invertX, bodyBottom + IecDiagram.MARK / 2);
+    IecDiagram.wire(
+        g, invertX, bodyBottom + IecDiagram.MARK, invertX, stubY, x + 110, stubY, x + 110, pinBot);
 
-    // Select A
-    IecDiagram.wire(g, x + 110, y + AbstractTtlGate.PIN_HEIGHT, x + 110, y + 9, x + 112, y + 11);
+    // Active-low enable, pin 7. The bubble sits outside the slant, on the wire into E.
+    final var enableEdge = rightSlant(bodyRight, bodyTop, lean, bodyHeight, enable[1]);
+    IecDiagram.bubble(g, enableEdge + IecDiagram.MARK / 2, enable[1]);
+    IecDiagram.wire(g, x + 130, pinBot, x + 130, enable[1], enableEdge + IecDiagram.MARK, enable[1]);
+  }
 
-    // Select B
-    IecDiagram.wire(g, x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 9, x + 132, y + 11);
+  /** Pin to a horizontal track, then into the top of the multiplexer. */
+  private static void lead(Graphics2D g, int pinX, int pinY, int trackY, int inputX, int bodyTop) {
+    IecDiagram.wire(g, pinX, pinY, pinX, trackY, inputX, trackY, inputX, bodyTop);
+  }
 
-    // Select C
-    IecDiagram.wire(g, x + 150, y + AbstractTtlGate.PIN_HEIGHT, x + 150, y + 9, x + 148, y + 11);
+  /** X of the right slant at {@code py}. {@code edge} is the top-right corner. */
+  private static int rightSlant(int edge, int top, int lean, int height, int py) {
+    return edge - lean * (py - top) / height;
+  }
 
-    // Select bus
-    g.setStroke(new BasicStroke(2));
-    IecDiagram.wire(g, x + 112, y + 11, x + 148, y + 11);
-    IecDiagram.wire(g, x + 134, y + 11, x + 134, y + 34, x + 124, y + 34);
+  /** Centers the glyph on {@code centerX}. */
+  private static void drawCentered(Graphics2D g, String label, int centerX, int baseline) {
+    final var ink = g.getFont().createGlyphVector(g.getFontRenderContext(), label).getVisualBounds();
+    g.drawString(label, (int) Math.round(centerX - ink.getX() - ink.getWidth() / 2.0), baseline);
+  }
+
+  /**
+   * Draws {@code label} just inside the right slant.
+   *
+   * @return the visual right edge and the vertical center, where a lead into the label stops
+   */
+  private static int[] drawInsideRight(
+      Graphics2D g, String label, int edge, int top, int lean, int height, int baseline) {
+    final var ink = g.getFont().createGlyphVector(g.getFontRenderContext(), label).getVisualBounds();
+    final var glyphTop = baseline + (int) Math.floor(ink.getY());
+    final var limit =
+        Math.min(rightSlant(edge, top, lean, height, glyphTop), rightSlant(edge, top, lean, height, baseline));
+    final var drawX = (int) Math.floor(limit - 1 - ink.getX() - ink.getWidth());
+    g.drawString(label, drawX, baseline);
+    final var right = (int) Math.round(drawX + ink.getX() + ink.getWidth());
+    final var midY = baseline + (int) Math.round(ink.getY() + ink.getHeight() / 2.0);
+    return new int[] {right, midY};
   }
 
   private record LogicScope(InstanceState state) {

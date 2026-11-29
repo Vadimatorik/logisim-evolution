@@ -10,6 +10,7 @@
 package com.cburch.logisim.std.ttl;
 
 import com.cburch.logisim.data.BitWidth;
+import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.data.Value;
 import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
@@ -72,111 +73,107 @@ public class Ttl74175 extends AbstractTtlGate {
     state.setPort(12, data.getValue().get(3).not(), 8);
   }
 
+  /**
+   * Four D flip-flops. Pin 1 (nCLR) is the shared active-low clear, pin 9 is the shared clock.
+   * Q and nQ face their own pins, so the right-hand pair is mirrored.
+   */
   private void drawFlops(Graphics g, int x, int y, int height) {
-    // Reset line
-    g.drawLine(x + 10, y + height - 10, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT);
-    g.drawLine(x + 10, y + height - 10, x + 140, y + height - 10);
-    g.drawLine(x + 140, y + height - 10, x + 140, y + 10);
-    g.drawLine(x + 60, y + 10, x + 140, y + 10);
+    final int pinTop = y + AbstractTtlGate.PIN_HEIGHT;
+    final int pinBot = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final int bw = 14;
+    final int bh = 12;
+    final int upper = y + 12;
+    final int lower = y + 38;
+    final int left = x + 54;
+    final int right = x + 92;
+    // The clear rails sit two pixels past the bubbles, so the circle stays clear of the block.
+    final int clearUpper = upper + bh + 4;
+    final int clearLower = lower - 4;
+    final int clearDrop = x + 120;
+    final int clockX = x + 80;
+    final int clockLane = y + 31;
+    final int upperClock = upper + 8;
+    final int lowerClock = lower + 5;
 
-    // Clock line
-    g.drawLine(x + 150, y + AbstractTtlGate.PIN_HEIGHT, x + 150, y + 30);
-    g.drawLine(x + 80, y + 30, x + 150, y + 30);
+    drawFlipFlop(g, left, upper, bw, bh, true, false);
+    drawFlipFlop(g, right, upper, bw, bh, false, false);
+    drawFlipFlop(g, left, lower, bw, bh, true, true);
+    drawFlipFlop(g, right, lower, bw, bh, false, true);
 
-    // dff1
-    g.drawRect(x + 57, y + 33, 6, 12);
+    // nCLR steps off pin 1 before the Vcc label, then runs under the upper pair.
+    IecDiagram.wire(g, x + 10, pinTop, x + 24, pinTop, x + 24, clearUpper, clearDrop, clearUpper);
+    IecDiagram.wire(g, clearDrop, clearUpper, clearDrop, clearLower, left + bw / 2, clearLower);
+    IecDiagram.wire(g, left + bw / 2, upper + bh + IecDiagram.MARK, left + bw / 2, clearUpper);
+    IecDiagram.wire(g, right + bw / 2, upper + bh + IecDiagram.MARK, right + bw / 2, clearUpper);
+    IecDiagram.wire(g, left + bw / 2, lower - IecDiagram.MARK, left + bw / 2, clearLower);
+    IecDiagram.wire(g, right + bw / 2, lower - IecDiagram.MARK, right + bw / 2, clearLower);
+    IecDiagram.node(g, left + bw / 2, clearUpper);
+    IecDiagram.node(g, right + bw / 2, clearUpper);
+    IecDiagram.node(g, left + bw / 2, clearLower);
+    IecDiagram.node(g, right + bw / 2, clearLower);
 
-    g.drawOval(x + 59, y + 45, 2, 2);
-    g.fillOval(x + 59, y + 49, 2, 2);
-    g.drawLine(x + 60, y + 47, x + 60, y + 50);
+    // CLK rises on pin 9 and crosses to the bus in the gap between the rows.
+    IecDiagram.wire(g, x + 10, pinBot, x + 10, clockLane, clockX, clockLane);
+    IecDiagram.wire(g, clockX, upperClock, clockX, lowerClock);
+    IecDiagram.wire(g, left + bw, upperClock, clockX, upperClock, right, upperClock);
+    IecDiagram.wire(g, left + bw, lowerClock, clockX, lowerClock, right, lowerClock);
+    IecDiagram.node(g, clockX, clockLane);
+    IecDiagram.node(g, clockX, upperClock);
+    IecDiagram.node(g, clockX, lowerClock);
 
-    g.drawOval(x + 55, y + 40, 2, 2);
-    g.drawLine(x + 50, y + height - AbstractTtlGate.PIN_HEIGHT, x + 50, y + 41);
-    g.drawLine(x + 50, y + 41, x + 55, y + 41);
+    wirePin(g, x + 30, pinTop, left, upper + 9);
+    wirePin(g, x + 50, pinTop, left - IecDiagram.MARK, upper + 3);
+    wirePin(g, x + 70, pinTop, left + bw, upper + 3);
+    wirePin(g, x + 90, pinTop, right, upper + 3);
+    wirePin(g, x + 110, pinTop, right + bw + IecDiagram.MARK, upper + 3);
+    wirePin(g, x + 130, pinTop, right + bw, upper + 9);
+    wirePin(g, x + 30, pinBot, left, lower + 3);
+    wirePin(g, x + 50, pinBot, left - IecDiagram.MARK, lower + 9);
+    wirePin(g, x + 70, pinBot, left + bw, lower + 3);
+    wirePin(g, x + 90, pinBot, right, lower + 3);
+    wirePin(g, x + 110, pinBot, right + bw + IecDiagram.MARK, lower + 9);
+    wirePin(g, x + 130, pinBot, right + bw, lower + 3);
+  }
 
-    g.drawLine(x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 37);
-    g.drawLine(x + 30, y + 37, x + 57, y + 37);
+  /** One flip-flop. {@code outputsLeft} puts Q and nQ on the left edge and D on the right. */
+  private static void drawFlipFlop(
+      Graphics g,
+      int left,
+      int top,
+      int width,
+      int height,
+      boolean outputsLeft,
+      boolean pinsBelow) {
+    final int right = left + width;
+    final int near = pinsBelow ? top + 9 : top + 3;
+    final int far = pinsBelow ? top + 3 : top + 9;
+    final int clockY = pinsBelow ? top + 5 : top + 8;
+    final int qX = outputsLeft ? left : right;
+    final int dX = outputsLeft ? right : left;
+    final int nqX = outputsLeft ? left - IecDiagram.MARK / 2 : right + IecDiagram.MARK / 2;
+    IecDiagram.block(
+        g,
+        left,
+        top,
+        width,
+        height,
+        "",
+        new IecDiagram.Contact(qX, far, "Q"),
+        new IecDiagram.Contact(dX, near, "D"));
+    IecDiagram.bubble(g, nqX, near);
+    final int clearY = pinsBelow ? top - IecDiagram.MARK / 2 : top + height + IecDiagram.MARK / 2;
+    IecDiagram.bubble(g, left + width / 2, clearY);
+    IecDiagram.dynamicInput(
+        g, outputsLeft ? right : left, clockY, outputsLeft ? Direction.WEST : Direction.EAST);
+  }
 
-    g.drawLine(x + 70, y + height - AbstractTtlGate.PIN_HEIGHT, x + 70, y + 37);
-    g.drawLine(x + 63, y + 37, x + 70, y + 37);
-
-    g.drawLine(x + 61, y + 41, x + 63, y + 42);
-    g.drawLine(x + 61, y + 41, x + 63, y + 40);
-    g.drawString("D", x + 64, y + 36);
-    g.drawString("Q", x + 52, y + 36);
-    g.drawLine(x + 63, y + 41, x + 97, y + 41);
-    g.drawLine(x + 80, y + 30, x + 80, y + 41);
-    g.fillOval(x + 79, y + 29, 2, 2);
-    g.fillOval(x + 79, y + 40, 2, 2);
-    // dff2
-    g.drawRect(x + 97, y + 33, 6, 12);
-
-    g.drawOval(x + 99, y + 45, 2, 2);
-    g.fillOval(x + 99, y + 49, 2, 2);
-    g.drawLine(x + 100, y + 47, x + 100, y + 50);
-
-    g.drawOval(x + 103, y + 40, 2, 2);
-    g.drawLine(x + 110, y + height - AbstractTtlGate.PIN_HEIGHT, x + 110, y + 41);
-    g.drawLine(x + 105, y + 41, x + 110, y + 41);
-
-    g.drawLine(x + 130, y + height - AbstractTtlGate.PIN_HEIGHT, x + 130, y + 37);
-    g.drawLine(x + 130, y + 37, x + 103, y + 37);
-
-    g.drawLine(x + 90, y + height - AbstractTtlGate.PIN_HEIGHT, x + 90, y + 37);
-    g.drawLine(x + 90, y + 37, x + 97, y + 37);
-
-    g.drawLine(x + 97, y + 42, x + 99, y + 41);
-    g.drawLine(x + 97, y + 40, x + 99, y + 41);
-
-    g.drawString("D", x + 92, y + 36);
-    g.drawString("Q", x + 104, y + 36);
-
-    // dff3
-    g.drawRect(x + 97, y + 15, 6, 12);
-
-    g.drawOval(x + 99, y + 13, 2, 2);
-    g.fillOval(x + 99, y + 9, 2, 2);
-    g.drawLine(x + 100, y + 13, x + 100, y + 10);
-
-    g.drawOval(x + 103, y + 18, 2, 2);
-    g.drawLine(x + 110, y + AbstractTtlGate.PIN_HEIGHT, x + 110, y + 19);
-    g.drawLine(x + 105, y + 19, x + 110, y + 19);
-
-    g.drawLine(x + 130, y + AbstractTtlGate.PIN_HEIGHT, x + 130, y + 23);
-    g.drawLine(x + 130, y + 23, x + 103, y + 23);
-
-    g.drawLine(x + 90, y + AbstractTtlGate.PIN_HEIGHT, x + 90, y + 23);
-    g.drawLine(x + 90, y + 23, x + 97, y + 23);
-
-    g.drawLine(x + 97, y + 20, x + 99, y + 19);
-    g.drawLine(x + 97, y + 18, x + 99, y + 19);
-
-    g.drawString("D", x + 92, y + 29);
-    g.drawString("Q", x + 104, y + 29);
-
-    // dff4
-    g.drawRect(x + 57, y + 15, 6, 12);
-
-    g.drawOval(x + 59, y + 13, 2, 2);
-    g.drawLine(x + 60, y + 13, x + 60, y + 10);
-
-    g.drawOval(x + 55, y + 18, 2, 2);
-    g.drawLine(x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 19);
-    g.drawLine(x + 50, y + 19, x + 55, y + 19);
-
-    g.drawLine(x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 23);
-    g.drawLine(x + 30, y + 23, x + 57, y + 23);
-
-    g.drawLine(x + 70, y + AbstractTtlGate.PIN_HEIGHT, x + 70, y + 23);
-    g.drawLine(x + 63, y + 23, x + 70, y + 23);
-
-    g.drawLine(x + 61, y + 19, x + 63, y + 20);
-    g.drawLine(x + 61, y + 19, x + 63, y + 18);
-    g.drawString("D", x + 64, y + 29);
-    g.drawString("Q", x + 52, y + 29);
-    g.drawLine(x + 63, y + 19, x + 97, y + 19);
-    g.drawLine(x + 80, y + 19, x + 80, y + 40);
-    g.fillOval(x + 79, y + 18, 2, 2);
+  /** Orthogonal stub from a block edge to the pin column. */
+  private static void wirePin(Graphics g, int pinX, int pinY, int edgeX, int edgeY) {
+    if (pinX == edgeX) {
+      IecDiagram.wire(g, pinX, pinY, edgeX, edgeY);
+      return;
+    }
+    IecDiagram.wire(g, edgeX, edgeY, pinX, edgeY, pinX, pinY);
   }
 
   @Override

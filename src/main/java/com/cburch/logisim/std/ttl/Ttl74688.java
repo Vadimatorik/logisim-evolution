@@ -146,42 +146,36 @@ public class Ttl74688 extends AbstractTtlGate {
     }
     drawAndFacingLeft(g, andTip, andTop, andBottom);
 
-    // Output points at the pin. Both inputs share the flat side, and the output
-    // axis is the midpoint between those two contacts.
-    final var nEIn = x + 14;
-    final var resultIn = x + 20;
-    final var span = 16;
-    final var outX = (nEIn + resultIn) / 2;
-    final var enableLeft = outX - span / 2;
-    final var enableRight = enableLeft + span;
-    final var enableBack = y + 22;
-    final var enableTipY = enableBack - span / 2;
-    drawAndFacingUp(g, enableLeft, enableTipY, enableRight);
-    IecDiagram.wire(g, andTip, andMid, resultIn, andMid);
-    IecDiagram.wire(g, resultIn, andMid, resultIn, enableBack);
+    // Enable gate faces the wide AND, so that output runs straight into the upper input.
+    // nE bends up into the lower input. The enable output steps left, then up and right
+    // under the Vcc label, clear of the package notch.
+    final var enableDepth = 6;
+    final var enableSpan = 12;
+    final var enableRight = andTip - 6;
+    final var enableTipX = enableRight - enableDepth;
+    final var resultY = andMid;
+    final var nEY = resultY + 6;
+    final var outY = (resultY + nEY) / 2;
+    IecDiagram.and(
+        g, enableTipX, outY, enableDepth, enableSpan, com.cburch.logisim.data.Direction.WEST, true);
+    IecDiagram.wire(g, enableRight, resultY, andTip, resultY);
 
-    final var enableX = x + 10;
-    IecDiagram.bubble(g, nEIn - 2 + (4) / 2, enableBack + (4) / 2);
-    IecDiagram.wire(g, nEIn, enableBack + 4, nEIn, y + 34);
-    IecDiagram.wire(g, nEIn, y + 34, enableX, y + 34);
-    IecDiagram.wire(g, enableX, y + 34, enableX, pinBottom);
+    final var nEBend = enableRight + 2;
+    final var nELane = andBottom + 4;
+    final var nEPin = x + 10;
+    IecDiagram.bubble(g, nEBend, nEY);
+    IecDiagram.wire(g, enableRight, nEY, nEBend, nEY, nEBend, nELane, nEPin, nELane, nEPin, pinBottom);
 
+    final var leadX = enableTipX - 2;
+    final var outputY = y + 18;
     final var outputX = x + 30;
-    IecDiagram.bubble(g, outX - 2 + (4) / 2, enableTipY - 4 + (4) / 2);
-    IecDiagram.wire(g, outX, enableTipY - 4, outputX, enableTipY - 4);
-    IecDiagram.wire(g, outputX, enableTipY - 4, outputX, pinTop);
+    IecDiagram.wire(g, enableTipX, outY, leadX, outY, leadX, outputY, outputX, outputY, outputX, pinTop);
   }
 
   /** AND gate with its output tip on the left and the input back on the right. */
   private static void drawAndFacingLeft(Graphics g, int tipX, int top, int bottom) {
     final var span = bottom - top;
     IecDiagram.and(g, tipX, top + span / 2, span / 2, span, com.cburch.logisim.data.Direction.WEST, false);
-  }
-
-  /** AND gate with its output tip toward the top pins and the input back below that. */
-  private static void drawAndFacingUp(Graphics g, int left, int tipY, int right) {
-    final var span = right - left;
-    IecDiagram.and(g, left + span / 2, tipY, span / 2, span, com.cburch.logisim.data.Direction.NORTH, false);
   }
 
   /** One equality result, from the cell to its own input on the AND gate. */

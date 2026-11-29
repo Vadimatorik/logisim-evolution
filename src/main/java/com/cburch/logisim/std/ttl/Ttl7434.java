@@ -64,10 +64,11 @@ public class Ttl7434 extends AbstractTtlGate {
     final var yOut = y + (isUpOriented ? 20 : 40);
     final var pinY = y + (isUpOriented ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
     final var outPin = x + 30;
-    final var depth = 12;
-    IecDiagram.buffer(g, outPin, yOut, depth, 12, Direction.EAST);
-    IecDiagram.wire(g, x + 10, pinY, x + 10, yOut, outPin - depth, yOut);
-    IecDiagram.wire(g, outPin, yOut, outPin, pinY);
+    final var depth = 10;
+    final var outX = outPin - 6;
+    IecDiagram.buffer(g, outX, yOut, depth, 12, Direction.EAST);
+    IecDiagram.wire(g, x + 10, pinY, x + 10, yOut, outX - depth, yOut);
+    IecDiagram.wire(g, outX, yOut, outPin, yOut, outPin, pinY);
   }
 
   @Override

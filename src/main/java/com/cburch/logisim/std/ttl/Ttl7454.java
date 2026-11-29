@@ -54,7 +54,7 @@ public class Ttl7454 extends AbstractTtlGate {
     xpos = new int[] {x + 105, x + 108, x + 108, x + 111 + offset};
     ypos = new int[] {y + 40, y + 40, y + 33, y + 33};
     wire(g, xpos, ypos);
-    xpos = new int[] {x + 129, x + 130, x + 130};
+    xpos = new int[] {x + 125 + IecDiagram.MARK / 2, x + 130, x + 130};
     ypos = new int[] {y + 30, y + 30, y + AbstractTtlGate.PIN_HEIGHT};
     wire(g, xpos, ypos);
     xpos = new int[] {x + 30, x + 30, x + 55};

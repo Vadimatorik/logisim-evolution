@@ -149,39 +149,54 @@ public class Ttl74161 extends AbstractTtlGate {
     final var counterHeight = COUNTER_BOTTOM - COUNTER_TOP;
     IecDiagram.block(g, counterLeft, counterTop, counterWidth, counterHeight, "COUNTER");
     IecDiagram.dynamicInput(g, x + 30, counterBottom, Direction.NORTH);
-    IecDiagram.and(g, x + 30, y + 11, 9, 12, Direction.NORTH, false);
-    // Enable gate sits between the counter and the D bus, clear of pin 7's column.
-    final var enableOutX = x + 114;
-    final var enableOutY = y + 43;
+    IecDiagram.and(g, x + 30, y + 11, 9, 10, Direction.NORTH, false);
+    // Under the counter and right of the D bus, so the top stays off the block.
+    final var enableOutX = x + 118;
+    final var enableOutY = y + 44;
     final var enableRight = enableOutX + 8;
     IecDiagram.and(g, enableOutX, enableOutY, 8, 8, Direction.WEST, false);
 
     IecDiagram.wire(g, x + 30, y + 11, x + 30, pinTop);
     IecDiagram.wire(g, x + 28, y + 20, x + 28, counterTop);
     IecDiagram.wire(g, x + 32, y + 24, x + 32, y + 20);
-    // ENT bends just past the counter and stops above the load wire, clear of pin 9.
-    final var entBend = x + 140;
-    final var entY = y + 39;
+    // ENT drops past the counter and enters the right face. The vertical crosses the load wire.
+    final var entBend = x + 141;
     IecDiagram.wire(g, x + 32, y + 24, entBend, y + 24);
     IecDiagram.wire(g, x + 130, pinTop, x + 130, y + 24);
     IecDiagram.node(g, x + 130, y + 24);
-    IecDiagram.wire(g, entBend, y + 24, entBend, entY, enableRight, entY);
+    IecDiagram.wire(g, entBend, y + 24, entBend, enableOutY, enableRight, enableOutY);
 
-    IecDiagram.bus(
-        g, x + 50 - IecDiagram.BUS_OVERHANG, y + 16, x + 110 + IecDiagram.BUS_OVERHANG, y + 16);
-    IecDiagram.bus(g, x + 110, y + 16, x + 110, counterTop);
-    IecDiagram.wire(g, x + 50, pinTop, x + 50, y + 16);
-    IecDiagram.wire(g, x + 70, pinTop, x + 70, y + 16);
-    IecDiagram.wire(g, x + 90, pinTop, x + 90, y + 16);
-    IecDiagram.wire(g, x + 110, pinTop, x + 110, y + 16);
+    // Q0 slants inward, so the rail starts inside that pin. The drop meets the rail on a 45°
+    // bend and still crosses ENT; that wire does not join the bus.
+    final var qBusY = y + 16;
+    final var qStem = x + 120;
+    final var firstQ = x + 50;
+    final var lastQ = x + 110;
+    final var qLeft = firstQ + IecDiagram.BUS_TAP - IecDiagram.BUS_OVERHANG;
+    final var qBend = IecDiagram.busBend(qStem, qBusY, Direction.EAST, Direction.SOUTH);
+    IecDiagram.bus(g, qLeft, qBusY, qBend[0], qBend[1], qBend[2], qBend[3], qStem, counterTop);
+    for (var px = firstQ; px <= lastQ; px += 20) {
+      final var closing = px == firstQ;
+      final var joint = px + (closing ? IecDiagram.BUS_TAP : -IecDiagram.BUS_TAP);
+      final var end = IecDiagram.busTap(g, joint, qBusY, Direction.NORTH, !closing);
+      IecDiagram.wire(g, end[0], end[1], px, pinTop);
+    }
 
-    IecDiagram.bus(
-        g, x + 50 - IecDiagram.BUS_OVERHANG, y + 48, x + 110 + IecDiagram.BUS_OVERHANG, y + 48);
-    IecDiagram.bus(g, x + 69, y + 48, x + 69, counterBottom);
-    IecDiagram.wire(g, x + 50, pinBottom, x + 50, y + 48);
-    IecDiagram.wire(g, x + 70, pinBottom, x + 70, y + 48);
-    IecDiagram.wire(g, x + 90, pinBottom, x + 90, y + 48);
-    IecDiagram.wire(g, x + 110, pinBottom, x + 110, y + 48);
+    // Same clearance as the Q rail. Each pin rises clear of the package, then a tap slants into
+    // the rail. D3 slants inward, so the rail stops short of that pin.
+    final var dBusY = pinBottom - (qBusY - pinTop);
+    final var dStem = x + 44;
+    final var firstD = x + 50;
+    final var lastD = x + 110;
+    final var dRight = lastD - IecDiagram.BUS_TAP + IecDiagram.BUS_OVERHANG;
+    final var dBend = IecDiagram.busBend(dStem, dBusY, Direction.SOUTH, Direction.EAST);
+    IecDiagram.bus(g, dStem, counterBottom, dBend[0], dBend[1], dBend[2], dBend[3], dRight, dBusY);
+    for (var px = firstD; px <= lastD; px += 20) {
+      final var closing = px == lastD;
+      final var joint = px + (closing ? -IecDiagram.BUS_TAP : IecDiagram.BUS_TAP);
+      final var end = IecDiagram.busTap(g, joint, dBusY, Direction.SOUTH, !closing);
+      IecDiagram.wire(g, end[0], end[1], px, pinBottom);
+    }
 
     final var bubbleY = counterBottom + IecDiagram.MARK / 2;
     final var bubbleFar = counterBottom + IecDiagram.MARK;
@@ -190,12 +205,14 @@ public class Ttl74161 extends AbstractTtlGate {
     IecDiagram.wire(g, x + 30, pinBottom, x + 30, counterBottom);
 
     IecDiagram.bubble(g, x + 132, bubbleY);
-    // Pin 9 stays on its own column and meets the bubble below ENT.
+    // Pin 9 stays on its column. The wire stops on the far side of the bubble, above ENT.
     final var loadLane = y + 42;
     IecDiagram.wire(g, x + 150, pinTop, x + 150, loadLane, x + 132, loadLane, x + 132, bubbleFar);
 
-    IecDiagram.wire(g, enableOutX, enableOutY, x + 100, enableOutY, x + 100, counterBottom);
-    IecDiagram.wire(g, x + 130, pinBottom, x + 130, enableOutY + 2, enableRight, enableOutY + 2);
+    // Beside the gate: a short step left, then straight up into the counter.
+    final var enableRise = enableOutX - 4;
+    IecDiagram.wire(g, enableOutX, enableOutY, enableRise, enableOutY, enableRise, counterBottom);
+    IecDiagram.wire(g, x + 130, pinBottom, x + 130, y + 46, enableRight, y + 46);
   }
 
   public static void updateState(InstanceState state, Long value) {

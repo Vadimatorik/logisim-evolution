@@ -33,16 +33,18 @@ public class Ttl74125 extends AbstractTtlGate {
     final var yOut = y + (up ? 20 : 40);
     final var pinY = y + (up ? AbstractTtlGate.PIN_HEIGHT : height - AbstractTtlGate.PIN_HEIGHT);
     final var outPin = x + 50;
-    final var depth = 16;
-    final var span = 16;
-    IecDiagram.controlledBuffer(g, outPin, yOut, depth, span, Direction.EAST, !up);
-    IecDiagram.wire(g, x + 30, pinY, x + 30, yOut, outPin - depth, yOut);
+    // Same triangle as 74365: depth 12, half-height 5. Local −Y is the upper slant.
+    final var depth = 12;
+    final var span = 10;
+    final var upperSlant = false;
+    IecDiagram.controlledBuffer(
+        g, outPin, yOut, depth, span, Direction.EAST, upperSlant, true);
+    final var base = IecDiagram.baseCenter(outPin, yOut, depth, Direction.EAST);
+    final var lead =
+        IecDiagram.leadEnd(outPin, yOut, depth, span, Direction.EAST, upperSlant, true);
+    IecDiagram.wire(g, x + 30, pinY, x + 30, yOut, base[0], base[1]);
     IecDiagram.wire(g, outPin, yOut, outPin, pinY);
-    final var edgeY = up ? yOut - span / 2 : yOut + span / 2;
-    final var bubbleY = up ? edgeY - IecDiagram.MARK / 2 : edgeY + IecDiagram.MARK / 2;
-    final var railX = outPin - depth / 2;
-    IecDiagram.wire(g, x + 10, pinY, x + 10, bubbleY, railX, bubbleY);
-    IecDiagram.bubble(g, railX, bubbleY);
+    IecDiagram.wire(g, x + 10, pinY, x + 10, lead[1], lead[0], lead[1]);
   }
 
   @Override

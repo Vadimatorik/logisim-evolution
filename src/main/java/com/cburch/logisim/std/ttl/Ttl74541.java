@@ -81,19 +81,28 @@ public class Ttl74541 extends AbstractTtlGate {
     final var top = y + AbstractTtlGate.PIN_HEIGHT;
     final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
     final var rail = y + 40;
+    final var depth = 10;
+    final var span = 10;
+    final var tipY = y + 25;
     IecDiagram.and(g, x + 28, rail, 12, 12, Direction.EAST, false);
     IecDiagram.bubble(g, x + 16, rail + 3);
     IecDiagram.bubble(g, x + 16, rail - 3);
     IecDiagram.wire(g, x + 10, bottom, x + 10, rail + 3, x + 16 - IecDiagram.MARK, rail + 3);
     IecDiagram.wire(g, x + 30, top, x + 30, y + 20, x + 10, y + 20, x + 10, rail - 3, x + 16 - IecDiagram.MARK, rail - 3);
-    IecDiagram.wire(g, x + 28, rail, x + 180, rail);
+    final var lastPinX = x + 40 + 7 * 20 - 10;
+    IecDiagram.wire(g, x + 28, rail, lastPinX, rail);
     for (var i = 0; i < 8; i++) {
-      final var col = x + 50 + i * 20;
-      IecDiagram.triangle(g, col, y + 22, 10, 5, Direction.NORTH);
-      IecDiagram.wire(g, col, bottom, col, y + 32);
-      IecDiagram.wire(g, col, y + 22, col, top);
-      IecDiagram.node(g, col, rail);
-      IecDiagram.wire(g, col, rail, col, y + 27);
+      final var tipX = x + 40 + i * 20;
+      final var pinX = tipX - 10;
+      final var outX = tipX + 10;
+      IecDiagram.controlledBuffer(g, tipX, tipY, depth, span, Direction.NORTH, false);
+      final var base = IecDiagram.baseCenter(tipX, tipY, depth, Direction.NORTH);
+      IecDiagram.wire(g, pinX, bottom, pinX, y + 45, base[0], y + 45, base[0], base[1]);
+      final var lead = IecDiagram.leadEnd(tipX, tipY, depth, span, Direction.NORTH, false);
+      if (i < 7) IecDiagram.node(g, pinX, rail);
+      IecDiagram.wire(g, pinX, rail, pinX, lead[1], lead[0], lead[1]);
+      final var out = IecDiagram.outputContact(tipX, tipY, Direction.NORTH, false);
+      IecDiagram.wire(g, out[0], out[1], out[0], y + 20, outX, y + 20, outX, top);
     }
   }
 

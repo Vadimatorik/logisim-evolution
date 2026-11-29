@@ -80,6 +80,8 @@ class IecDiagramCatalogTest {
     IecDiagram.wire(g, 0, 0, 30, 0, 30, 20);
     IecDiagram.block(g, 8, 48, BLOCK_W, BLOCK_H, "1D");
     IecDiagram.block(g, 8, 48, BLOCK_W, BLOCK_H, "");
+    IecDiagram.mux(g, 8, 50, 48, 16, 8, 3, Direction.SOUTH);
+    IecDiagram.mux(g, 20, 8, 14, 48, 2, 1, Direction.EAST);
     Ttl7405.paintInverterCell(g, 0, 0, AbstractTtlGate.DEFAULT_HEIGHT, false);
     Ttl7405.paintInverterCell(g, 0, 0, AbstractTtlGate.DEFAULT_HEIGHT, true);
     g.dispose();
@@ -200,16 +202,17 @@ class IecDiagramCatalogTest {
                       final var left = 16;
                       final var right = w - 16;
                       final var mid = h / 2;
+                      final var rightTapX = right - IecDiagram.BUS_TAP;
                       IecDiagram.bus(
                           g,
                           left - IecDiagram.BUS_OVERHANG,
                           mid,
-                          right + IecDiagram.BUS_OVERHANG,
+                          rightTapX + IecDiagram.BUS_OVERHANG,
                           mid);
-                      final var leftTap = IecDiagram.busTap(g, left, mid, Direction.SOUTH);
+                      final var leftTap = IecDiagram.busTap(g, left, mid, Direction.SOUTH, true);
                       IecDiagram.wire(g, leftTap[0], leftTap[1], leftTap[0], h - 12);
-                      final var rightTap = IecDiagram.busTap(g, right, mid, Direction.SOUTH);
-                      IecDiagram.wire(g, rightTap[0], rightTap[1], rightTap[0], h - 12);
+                      final var rightTap = IecDiagram.busTap(g, rightTapX, mid, Direction.SOUTH, false);
+                      IecDiagram.wire(g, rightTap[0], rightTap[1], right, h - 12);
                     }))));
     bands.add(
         new Band(
@@ -220,6 +223,17 @@ class IecDiagramCatalogTest {
                 cell("block JK", (g, w, h) -> labeledBlock(g, w, h, "JK")),
                 cell("block C1", (g, w, h) -> labeledBlock(g, w, h, "C1")),
                 cell("block 1D", (g, w, h) -> labeledBlock(g, w, h, "1D")))));
+    bands.add(
+        new Band(
+            "Mux",
+            156,
+            List.of(
+                cell("north", (g, w, h) -> mux(g, w, h, Direction.NORTH, 4, 2)),
+                cell("east", (g, w, h) -> mux(g, w, h, Direction.EAST, 4, 2)),
+                cell("south", (g, w, h) -> mux(g, w, h, Direction.SOUTH, 4, 2)),
+                cell("west", (g, w, h) -> mux(g, w, h, Direction.WEST, 4, 2)),
+                cell("2×1", (g, w, h) -> mux(g, w, h, Direction.SOUTH, 2, 1)),
+                cell("4×2", (g, w, h) -> mux(g, w, h, Direction.SOUTH, 4, 2)))));
     bands.add(
         new Band(
             "Dynamic input",
@@ -384,6 +398,18 @@ class IecDiagramCatalogTest {
 
   private static void labeledBlock(Graphics2D g, int w, int h, String label) {
     IecDiagram.block(g, (w - BLOCK_W) / 2, (h - BLOCK_H) / 2, BLOCK_W, BLOCK_H, label);
+  }
+
+  /** Long side on the inputs, so a north or south output uses a wide box and an east or west output a tall one. */
+  private static void mux(
+      Graphics2D g, int w, int h, Direction output, int inputs, int selects) {
+    final var along = 44;
+    final var depth = 16;
+    final var vertical = output == Direction.NORTH || output == Direction.SOUTH;
+    final var width = vertical ? along : depth;
+    final var height = vertical ? depth : along;
+    IecDiagram.mux(
+        g, (w - width) / 2, (h - height) / 2, width, height, inputs, selects, output);
   }
 
   private static void clocked(Graphics2D g, int w, int h, Direction into) {

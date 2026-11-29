@@ -251,56 +251,124 @@ public class Ttl74123 extends AbstractTtlGate {
   /**
    * Each half follows the 74HC123 functional diagram. Inverted A, B and reset meet on the input
    * side of an AND, and that gate's only output triggers the monostable. Reset also clears the
-   * monostable through an active-low input. Q and the bubbled complement leave the side toward
-   * their pins. Timing pins stay unwired.
+   * monostable through an active-low input. Each symbol takes its inputs on one side and its outputs
+   * on the opposite side. Q and the bubbled complement leave that output side and run along their
+   * pin column. Section 2 is this picture turned 180° about the
+   * package center. Timing pins stay unwired.
    */
   private static void drawStructure(Graphics g, int x, int y, int height) {
-    final var pinTop = y + PIN_HEIGHT;
-    final var pinBottom = y + height - PIN_HEIGHT;
-    drawFirstHalf(g, x, y, pinTop, pinBottom);
-    drawSecondHalf(g, x, y, pinTop, pinBottom);
+    // 16-pin body. A column c turns into width - c.
+    final var width = 16 * 10;
+    drawHalf(g, x, y, width, height, false);
+    drawHalf(g, x, y, width, height, true);
   }
 
-  /** Section 1 flows left to right. It is the vertical mirror of section 2. */
-  private static void drawFirstHalf(Graphics g, int x, int y, int pinTop, int pinBottom) {
-    IecDiagram.inverter(g, x + 24, y + 36, 8, 10, Direction.EAST);
-    IecDiagram.and(g, x + 46, y + 36, 14, 16, Direction.EAST, false);
-    IecDiagram.block(g, x + 56, y + 26, 12, 16, "");
-    IecDiagram.pulse(g, x + 58, x + 60, x + 63, x + 65, y + 34, y + 32);
-    IecDiagram.bubble(g, x + 54, y + 30);
-    IecDiagram.bubble(g, x + 69, y + 40);
+  /**
+   * One half. Coordinates belong to the left-hand section; {@code turned} rotates them 180° for
+   * the right-hand section. The qualifier and the pulse shelf stay upright. The inverter, the AND
+   * and the monostable are one square, so the row shares a top and a bottom.
+   */
+  private static void drawHalf(Graphics g, int x, int y, int width, int height, boolean turned) {
+    final var flow = turned ? Direction.WEST : Direction.EAST;
+    final var box = 10;
+    final var near = height - PIN_HEIGHT;
+    final var far = PIN_HEIGHT;
+    final var axis = 36;
+    final var top = axis - box / 2;
+    final var inverterOut = 26;
+    final var andOut = 46;
+    final var andIn = andOut - box;
+    // The output face stands clear of the pin column, so each lead can step toward
+    // that column before running out to the package.
+    final var pinColumn = 70;
+    final var monoOut = pinColumn - 6;
+    final var monoIn = monoOut - box;
+    final var monoCenter = monoIn + box / 2;
+    final var resetIn = axis - 3;
+    final var triggerIn = axis + 3;
+    final var qOut = axis - 3;
+    final var qBarOut = axis + 3;
+    final var above = top - 3;
+    final var resetDrop = andIn - 4;
+    final var rim = IecDiagram.MARK / 2;
 
-    IecDiagram.wire(g, x + 10, pinBottom, x + 10, y + 36, x + 16, y + 36);
-    IecDiagram.wire(g, x + 26, y + 36, x + 32, y + 36);
-    IecDiagram.wire(g, x + 30, pinBottom, x + 30, y + 40, x + 32, y + 40);
-    IecDiagram.wire(g, x + 46, y + 36, x + 56, y + 36);
-    IecDiagram.wire(g, x + 50, pinBottom, x + 50, y + 24, x + 28, y + 24, x + 28, y + 32, x + 32, y + 32);
-    IecDiagram.wire(g, x + 50, y + 30, x + 52, y + 30);
-    IecDiagram.node(g, x + 50, y + 30);
-    IecDiagram.wire(g, x + 68, y + 28, x + 70, y + 28, x + 70, pinTop);
-    // Pin 4. The bubble sits on the block edge; the wire leaves its outer side.
-    IecDiagram.wire(g, x + 70, y + 40, x + 78, y + 40, x + 78, y + 46, x + 70, y + 46, x + 70, pinBottom);
+    IecDiagram.inverter(
+        g, placeX(x, inverterOut, width, turned), placeY(y, axis, height, turned), box, box, flow);
+    IecDiagram.and(
+        g, placeX(x, andOut, width, turned), placeY(y, axis, height, turned), box, box, flow, false);
+    final var blockX = placeX(x, monoCenter, width, turned) - box / 2;
+    final var blockY = placeY(y, axis, height, turned) - box / 2;
+    IecDiagram.block(g, blockX, blockY, box, box, "");
+    final var mid = blockY + box / 2;
+    final var pulseLeft = blockX + 2;
+    final var pulseRight = blockX + box - 2;
+    final var shoulder = 2;
+    IecDiagram.pulse(
+        g, pulseLeft, pulseLeft + shoulder, pulseRight - shoulder, pulseRight, mid + 1, mid - 1);
+    IecDiagram.bubble(
+        g, placeX(x, monoIn - rim, width, turned), placeY(y, resetIn, height, turned));
+    IecDiagram.bubble(
+        g, placeX(x, monoOut + rim, width, turned), placeY(y, qBarOut, height, turned));
+
+    halfWire(g, x, y, width, height, turned, 10, near, 10, axis, inverterOut - box, axis);
+    halfWire(g, x, y, width, height, turned, inverterOut + rim, axis, andIn, axis);
+    halfWire(g, x, y, width, height, turned, 30, near, 30, triggerIn, andIn, triggerIn);
+    halfWire(g, x, y, width, height, turned, andOut, axis, monoIn, axis);
+    // The reset pin is to the right of the AND, so the wire clears the row and enters from the left.
+    halfWire(
+        g,
+        x,
+        y,
+        width,
+        height,
+        turned,
+        50,
+        near,
+        50,
+        above,
+        resetDrop,
+        above,
+        resetDrop,
+        resetIn,
+        andIn,
+        resetIn);
+    halfWire(g, x, y, width, height, turned, 50, resetIn, monoIn - IecDiagram.MARK, resetIn);
+    IecDiagram.node(g, placeX(x, 50, width, turned), placeY(y, resetIn, height, turned));
+    halfWire(g, x, y, width, height, turned, monoOut, qOut, pinColumn, qOut, pinColumn, far);
+    halfWire(
+        g,
+        x,
+        y,
+        width,
+        height,
+        turned,
+        monoOut + IecDiagram.MARK,
+        qBarOut,
+        pinColumn,
+        qBarOut,
+        pinColumn,
+        near);
   }
 
-  /** Section 2 flows right to left. Inputs and Q-bar are on the top, Q is on the bottom. */
-  private static void drawSecondHalf(Graphics g, int x, int y, int pinTop, int pinBottom) {
-    IecDiagram.inverter(g, x + 136, y + 24, 8, 10, Direction.WEST);
-    IecDiagram.and(g, x + 114, y + 24, 14, 16, Direction.WEST, false);
-    IecDiagram.block(g, x + 92, y + 18, 12, 16, "");
-    IecDiagram.pulse(g, x + 95, x + 97, x + 100, x + 102, y + 28, y + 26);
-    IecDiagram.bubble(g, x + 106, y + 30);
-    IecDiagram.bubble(g, x + 91, y + 20);
+  /** Column of the left-hand section, or that column turned 180° across the package. */
+  private static int placeX(int origin, int column, int width, boolean turned) {
+    return origin + (turned ? width - column : column);
+  }
 
-    IecDiagram.wire(g, x + 150, pinTop, x + 150, y + 24, x + 144, y + 24);
-    IecDiagram.wire(g, x + 134, y + 24, x + 128, y + 24);
-    IecDiagram.wire(g, x + 130, pinTop, x + 130, y + 20, x + 128, y + 20);
-    IecDiagram.wire(g, x + 114, y + 24, x + 104, y + 24);
-    IecDiagram.wire(g, x + 110, pinTop, x + 110, y + 36, x + 132, y + 36, x + 132, y + 28, x + 128, y + 28);
-    IecDiagram.wire(g, x + 110, y + 30, x + 108, y + 30);
-    IecDiagram.node(g, x + 110, y + 30);
-    // Pin 12. The bubble sits on the block edge; the wire leaves its outer side.
-    IecDiagram.wire(g, x + 90, y + 20, x + 82, y + 20, x + 82, y + 14, x + 90, y + 14, x + 90, pinTop);
-    IecDiagram.wire(g, x + 92, y + 32, x + 90, y + 32, x + 90, pinBottom);
+  /** Row of the left-hand section, or that row turned 180° across the package. */
+  private static int placeY(int origin, int row, int height, boolean turned) {
+    return origin + (turned ? height - row : row);
+  }
+
+  /** Orthogonal wire through left-hand points, turned with the half that owns it. */
+  private static void halfWire(
+      Graphics g, int x, int y, int width, int height, boolean turned, int... points) {
+    final var mapped = new int[points.length];
+    for (var i = 0; i < points.length; i += 2) {
+      mapped[i] = placeX(x, points[i], width, turned);
+      mapped[i + 1] = placeY(y, points[i + 1], height, turned);
+    }
+    IecDiagram.wire(g, mapped);
   }
 
   private void drawTiming(Graphics gfx, InstancePainter painter, int x, int y) {

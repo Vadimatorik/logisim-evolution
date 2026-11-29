@@ -45,28 +45,47 @@ public class Ttl7442 extends AbstractTtlGate {
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
-    final var g = painter.getGraphics();
-    final var top = y + AbstractTtlGate.PIN_HEIGHT;
-    final var bottom = y + height - AbstractTtlGate.PIN_HEIGHT;
-    IecDiagram.block(g, x + 40, y + 22, 80, 16, "DEC");
-    // A B C D enter the bottom of the block. A is pin 15, B pin 14, C pin 13, D pin 12.
-    final int[] address = {x + 30, x + 50, x + 70, x + 90};
-    for (var i = 0; i < address.length; i++) {
-      final var into = x + 52 + i * 16;
-      IecDiagram.wire(g, address[i], bottom, address[i], y + 42, into, y + 42, into, y + 38);
+    drawDecoder(painter.getGraphics(), x, y, height);
+  }
+
+  /**
+   * One decoder block, shared by the 7442, 7443 and 7444. Address inputs A, B, C and D enter the
+   * top edge and are labeled 1, 2, 4 and 8. Each output is active low: the bubble sits under the
+   * block and the wire stops on its far side. The numbers 0 through 9 sit inside the bottom edge.
+   * O0..O6 run down to the lower pins. O7, O8 and O9 turn right and rise to the upper pins. Each
+   * output keeps its own horizontal, and the runs form a ladder.
+   */
+  private static void drawDecoder(Graphics g, int x, int y, int height) {
+    final var pinTop = y + AbstractTtlGate.PIN_HEIGHT;
+    final var pinBottom = y + height - AbstractTtlGate.PIN_HEIGHT;
+    final var blockTop = y + 10;
+    final var blockBottom = blockTop + 18;
+    final var contacts = new IecDiagram.Contact[14];
+    for (var i = 0; i < 4; i++) {
+      contacts[i] = new IecDiagram.Contact(x + 30 + i * 20, blockTop, Integer.toString(1 << i));
     }
-    // O0..O6 leave the top, O7..O9 the bottom, each active low.
-    final int[] topOut = {x + 10, x + 30, x + 50, x + 70, x + 90, x + 110, x + 130};
-    for (var i = 0; i < topOut.length; i++) {
-      final var from = x + 48 + i * 10;
-      IecDiagram.bubble(g, from, y + 22 - IecDiagram.MARK / 2);
-      IecDiagram.wire(g, from, y + 22 - IecDiagram.MARK, from, y + 16, topOut[i], y + 16, topOut[i], top);
+    for (var i = 0; i < 10; i++) {
+      contacts[4 + i] =
+          new IecDiagram.Contact(x + 24 + i * 8, blockBottom, Integer.toString(i));
     }
-    final int[] botOut = {x + 150, x + 130, x + 110};
-    for (var i = 0; i < botOut.length; i++) {
-      final var from = x + 56 + i * 16;
-      IecDiagram.bubble(g, from, y + 38 + IecDiagram.MARK / 2);
-      IecDiagram.wire(g, from, y + 38 + IecDiagram.MARK, from, y + 46, botOut[i], y + 46, botOut[i], bottom);
+    IecDiagram.block(g, x + 18, blockTop, 84, 18, "", contacts);
+    for (var i = 0; i < 4; i++) {
+      final var column = x + 30 + i * 20;
+      IecDiagram.wire(g, column, pinTop, column, blockTop);
+    }
+    for (var i = 0; i < 10; i++) {
+      final var from = x + 24 + i * 8;
+      final var bus = pinBottom - (i + 1) * 2;
+      final var below = blockBottom + IecDiagram.MARK;
+      IecDiagram.bubble(g, from, blockBottom + IecDiagram.MARK / 2);
+      if (i < 7) {
+        final var pin = x + 10 + i * 20;
+        IecDiagram.wire(g, from, below, from, bus, pin, bus, pin, pinBottom);
+      } else {
+        // O7, O8 and O9 meet upper pins 9, 10 and 11.
+        final var pin = x + 150 - (i - 7) * 20;
+        IecDiagram.wire(g, from, below, from, bus, pin, bus, pin, pinTop);
+      }
     }
   }
 

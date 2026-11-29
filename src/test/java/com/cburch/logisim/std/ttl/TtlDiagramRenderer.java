@@ -44,13 +44,20 @@ public final class TtlDiagramRenderer {
   /**
    * Writes one PNG per diagram. Arguments are an optional output directory and an optional scale.
    */
-  public static void main(String[] args) throws IOException {
-    final var dir = args.length > 0 ? Path.of(args[0]) : DEFAULT_DIR;
-    final var scale = args.length > 1 ? Integer.parseInt(args[1]) : DEFAULT_SCALE;
-    if (scale < 1) {
-      throw new IllegalArgumentException("scale must be positive");
+  public static void main(String[] args) {
+    try {
+      final var dir = args.length > 0 ? Path.of(args[0]) : DEFAULT_DIR;
+      final var scale = args.length > 1 ? Integer.parseInt(args[1]) : DEFAULT_SCALE;
+      if (scale < 1) {
+        throw new IllegalArgumentException("scale must be positive");
+      }
+      render(dir, scale, gates());
+    } catch (RuntimeException | IOException ex) {
+      ex.printStackTrace(System.err);
+      System.exit(1);
     }
-    render(dir, scale, gates());
+    // A painted chip can leave a simulator thread running, so the process would not end.
+    System.exit(0);
   }
 
   /** Paints {@code gates} into {@code dir} and prints each file. */

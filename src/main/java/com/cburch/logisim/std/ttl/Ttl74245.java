@@ -123,23 +123,39 @@ public class Ttl74245 extends AbstractTtlGate {
     IecDiagram.node(g, x + 30, y + 10);
     IecDiagram.wire(g, x + 30, y + 10, x + 23, y + 14);
     IecDiagram.bubble(g, x + 23, y + 14);
+    final var depth = 6;
+    final var span = 8;
     IecDiagram.and(g, x + 20, aRail, 8, 10, Direction.NORTH, false);
-    IecDiagram.wire(g, x + 20, aRail, x + 175, aRail);
+    final var lastA = IecDiagram.leadEnd(x + 180, y + height - 23, depth, span, Direction.NORTH, false);
+    IecDiagram.wire(g, x + 20, aRail, lastA[0], aRail);
     IecDiagram.and(g, x + 20, bRail, 8, 10, Direction.SOUTH, false);
-    IecDiagram.wire(g, x + 20, bRail, x + 185, bRail);
+    final var lastB = IecDiagram.leadEnd(x + 190, y + 23, depth, span, Direction.SOUTH, true);
+    IecDiagram.wire(g, x + 20, bRail, lastB[0], bRail);
     for (var i = x + 30; i < x + 190; i += 20) {
-      IecDiagram.triangle(g, i + 10, y + height - 23, 6, 4, Direction.NORTH);
-      IecDiagram.wire(g, i, bottom, i, y + height - 10, i + 10, y + height - 10, i + 10, y + height - 29);
-      IecDiagram.wire(g, i + 10, y + height - 23, i + 10, y + 16, i + 20, y + 10, i + 20, top);
-      if (i < x + 170) IecDiagram.node(g, i + 5, aRail);
-      IecDiagram.wire(g, i + 5, aRail, i + 8, y + height - 21);
+      final var tipX = i + 10;
+      final var tipY = y + height - 23;
+      IecDiagram.controlledBuffer(g, tipX, tipY, depth, span, Direction.NORTH, false);
+      final var base = IecDiagram.baseCenter(tipX, tipY, depth, Direction.NORTH);
+      IecDiagram.wire(g, i, bottom, i, y + height - 10, base[0], y + height - 10, base[0], base[1]);
+      final var lead = IecDiagram.leadEnd(tipX, tipY, depth, span, Direction.NORTH, false);
+      if (i < x + 170) IecDiagram.node(g, lead[0], aRail);
+      IecDiagram.wire(g, lead[0], aRail, lead[0], lead[1]);
+      final var out = IecDiagram.outputContact(tipX, tipY, Direction.NORTH, false);
+      IecDiagram.wire(g, out[0], out[1], out[0], y + 16, i + 20, y + 10, i + 20, top);
+      IecDiagram.node(g, i + 20, y + 10);
     }
     for (var i = x + 50; i < x + 210; i += 20) {
-      IecDiagram.triangle(g, i, y + 23, 6, 4, Direction.SOUTH);
-      IecDiagram.wire(g, i, top, i, y + 17);
-      IecDiagram.wire(g, i, y + 23, i, y + height - 16, i - 10, y + height - 10, i - 10, bottom);
-      if (i < x + 190) IecDiagram.node(g, i - 5, bRail);
-      IecDiagram.wire(g, i - 5, bRail, i - 2, y + 21);
+      final var tipX = i;
+      final var tipY = y + 23;
+      IecDiagram.controlledBuffer(g, tipX, tipY, depth, span, Direction.SOUTH, true);
+      final var base = IecDiagram.baseCenter(tipX, tipY, depth, Direction.SOUTH);
+      IecDiagram.wire(g, i, top, i, base[1]);
+      final var lead = IecDiagram.leadEnd(tipX, tipY, depth, span, Direction.SOUTH, true);
+      if (i < x + 190) IecDiagram.node(g, lead[0], bRail);
+      IecDiagram.wire(g, lead[0], bRail, lead[0], lead[1]);
+      final var out = IecDiagram.outputContact(tipX, tipY, Direction.SOUTH, false);
+      IecDiagram.wire(g, out[0], out[1], out[0], y + height - 16, i - 10, y + height - 10, i - 10, bottom);
+      IecDiagram.node(g, i - 10, y + height - 10);
     }
   }
 }

@@ -36,6 +36,14 @@ Inputs use `INPUT_PITCH`, 10 pixels, which is the narrow-gate pitch in `Abstract
 
 `block` is a rectangle with a label, placed by its top-left corner. The labels on the sheet, `D`, `JK`, `C1`, and `1D`, are the ones a flip-flop or counter cell uses. An empty label draws the rectangle only.
 
+Contacts are optional. A contact is the point where a wire meets an edge, and its text is drawn inside the rectangle, centered on that point. The text sits in a band along the edge. The band is half the side that runs away from the edge. When an adjacent edge has contacts too, each band is a third of that side, so the labels stay apart. Labels on one block share the size of the narrowest contact. The center label keeps the rectangle those bands leave. Passing no contacts leaves every edge blank, and the center label fills the whole rectangle. The six-argument call does that. 7442, 7443 and 7444 pass the weights `1`, `2`, `4` and `8` along the top and the output numbers `0` through `9` along the bottom.
+
+`mux` is the multiplexer trapezoid. `(left, top)` is the top-left of the bounding box, the same anchor as `block`. The wide side is the data inputs. The short side faces `output`.
+
+`inputs` is the data-input count and `selects` is the control-line count. The short side is inset by the fraction the narrow placeable multiplexer uses on its 20px body: `7/20` of the depth for two data inputs and one control line, and `10/20` otherwise. The depth is `height` when the output points north or south, and `width` when it points east or west. The inset is at least 1 pixel and stops before the short side disappears.
+
+74151 calls `mux` with 8 inputs and 3 control lines in a 90×15 slot. Each half of 74153 calls it with 4 inputs and 2 control lines in an 80×18 slot. The chip draws the input numbers and the `S` and `E` marks. `mux` draws no label.
+
 `dynamicInput` is the IEC edge-triggered input. The point is the middle of a block edge, and the direction points into the block. The triangle is 3 by 4 pixels and sits on that edge. Only the clock wire ends there.
 
 `controlledBuffer` is a triangle. The tip is the output and the base is the data input. The control lead leaves the middle of one slant and ends at local `(-depth/2, ±span/2)`, where the enable wire stops. That slant is the third side: not the base and not the tip.
@@ -58,7 +66,9 @@ Inputs use `INPUT_PITCH`, 10 pixels, which is the narrow-gate pitch in `Abstract
 
 **Wire.** One polyline and a `node` on a corner. The `bus` cell is the same path at the wider stroke, extended past its end taps, with each tap entering at 45°.
 
-**Block.** `block` with the labels `D`, `JK`, `C1`, and `1D`.
+**Block.** `block` with the labels `D`, `JK`, `C1`, and `1D`. The contact row labels the wires that meet the edges. One cell is the 7442 block: `1`, `2`, `4` and `8` on the top, `0` through `9` on the bottom. The other cell puts labels on all four edges.
+
+**Mux.** `mux` facing north, east, south, and west, with the long side on the inputs. The last two cells are the same box with two inputs and one control line, then four inputs and two control lines, so only the inset changes.
 
 **Dynamic input.** An empty `block` with `dynamicInput` on the east, north, south, and west edge.
 
@@ -76,4 +86,4 @@ Inputs use `INPUT_PITCH`, 10 pixels, which is the narrow-gate pitch in `Abstract
 
 ## Where this is used ##
 
-`IecDiagram` draws the internal diagrams of 7400, 7402, 7404, 7405, 7408, 7410, 7411, 7413, 7414, 7418, 7419, 7420, 7421, 7424, 7427, 7430, 7432, 7434, 7436, 7438, 7442, 7443, 7444, 7447, 7451, 7454, 7458, 7464, 7474, 7476, 7485, 7486, 7487, 7493, 74123, 74125, 74132, 74138, 74151, 74153, 74161, 74190, 74194, 74240, 74241, 74244, 74245, 74266, 74273, 74283, 74365, 74377, 74390, 74393, 744017, 74541, 74594, 74595, 74640, 74688 and 747266. The steps for a new diagram are in [Implementing TTL components](implementing_ttl_components.md).
+`IecDiagram` draws the internal diagrams of 7400, 7402, 7404, 7405, 7408, 7410, 7411, 7413, 7414, 7418, 7419, 7420, 7421, 7424, 7427, 7430, 7432, 7434, 7436, 7438, 7442, 7443, 7444, 7447, 7451, 7454, 7458, 7464, 7474, 7476, 7485, 7486, 7487, 7493, 74123, 74125, 74132, 74138, 74151, 74153, 74161, 74175, 74190, 74194, 74240, 74241, 74244, 74245, 74266, 74273, 74283, 74365, 74377, 74390, 74393, 744017, 74541, 74594, 74595, 74640, 74688 and 747266. The steps for a new diagram are in [Implementing TTL components](implementing_ttl_components.md).

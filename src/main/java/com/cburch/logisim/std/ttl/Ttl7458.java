@@ -12,7 +12,6 @@ package com.cburch.logisim.std.ttl;
 import com.cburch.logisim.data.Direction;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
-import java.awt.Graphics;
 
 public class Ttl7458 extends AbstractTtlGate {
   /**
@@ -36,65 +35,38 @@ public class Ttl7458 extends AbstractTtlGate {
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
     super.paintBase(painter, false, false);
     final var gfx = painter.getGraphics();
-    IecDiagram.or(gfx, x + 107, y + 39, 10, 12, Direction.EAST, false);
-    IecDiagram.and(gfx, x + 86, y + 34, 10, 10, Direction.EAST, false);
-    IecDiagram.and(gfx, x + 86, y + 44, 10, 10, Direction.EAST, false);
-    final var OrOffset = 4;
-    var posX = new int[] {x + 86, x + 90, x + 90, x + 93 + OrOffset};
-    var posY = new int[] {y + 34, y + 34, y + 36, y + 36};
-    wire(gfx, posX, posY);
-    posY = new int[] {y + 44, y + 44, y + 42, y + 42};
-    wire(gfx, posX, posY);
-    posX = new int[] {x + 107, x + 110, x + 110};
-    posY = new int[] {y + 39, y + 39, y + height - AbstractTtlGate.PIN_HEIGHT};
-    wire(gfx, posX, posY);
+    final var pinTop = y + AbstractTtlGate.PIN_HEIGHT;
+    final var pinBot = y + height - AbstractTtlGate.PIN_HEIGHT;
+
+    // Each AND column shares the input edge of its OR, as on the 7464.
+    final var lowOrX = x + 104;
+    final var lowAndX = lowOrX - 10;
+    final var lowIn = lowAndX - 10;
+    IecDiagram.or(gfx, lowOrX, y + 39, 10, 20, Direction.EAST, false);
+    IecDiagram.and(gfx, lowAndX, y + 34, 10, 10, Direction.EAST, false);
+    IecDiagram.and(gfx, lowAndX, y + 44, 10, 10, Direction.EAST, false);
+    IecDiagram.wire(gfx, lowOrX, y + 39, x + 110, y + 39, x + 110, pinBot);
     for (var i = 0; i < 3; i++) {
-      IecDiagram.wire(
-          gfx,
-          x + 30 + i * 20,
-          y + height - AbstractTtlGate.PIN_HEIGHT,
-          x + 30 + i * 20,
-          y + 32 + i * 5,
-          x + 76,
-          y + 32 + i * 5);
+      final var lane = y + 32 + i * 5;
+      IecDiagram.wire(gfx, x + 30 + i * 20, pinBot, x + 30 + i * 20, lane, lowIn, lane);
     }
-    posX = new int[] {x + 76, x + 73, x + 73, x + 90, x + 90};
-    posY = new int[] {y + 47, y + 47, y + 51, y + 51, y + height - AbstractTtlGate.PIN_HEIGHT};
-    wire(gfx, posX, posY);
+    IecDiagram.wire(
+        gfx, lowIn, y + 47, lowIn - 3, y + 47, lowIn - 3, y + 51, x + 90, y + 51, x + 90, pinBot);
 
-    IecDiagram.or(gfx, x + 127, y + 21, 10, 12, Direction.EAST, false);
-    IecDiagram.and(gfx, x + 106, y + 16, 10, 10, Direction.EAST, false);
-    IecDiagram.and(gfx, x + 106, y + 26, 10, 10, Direction.EAST, false);
-    posX = new int[] {x + 106, x + 110, x + 110, x + 113 + OrOffset};
-    posY = new int[] {y + 16, y + 16, y + 18, y + 18};
-    wire(gfx, posX, posY);
-    posY = new int[] {y + 26, y + 26, y + 24, y + 24};
-    wire(gfx, posX, posY);
-    posX = new int[] {x + 127, x + 130, x + 130};
-    posY = new int[] {y + 21, y + 21, y + AbstractTtlGate.PIN_HEIGHT};
-    wire(gfx, posX, posY);
+    final var upOrX = x + 127;
+    final var upAndX = upOrX - 10;
+    final var upIn = upAndX - 10;
+    IecDiagram.or(gfx, upOrX, y + 21, 10, 20, Direction.EAST, false);
+    IecDiagram.and(gfx, upAndX, y + 16, 10, 10, Direction.EAST, false);
+    IecDiagram.and(gfx, upAndX, y + 26, 10, 10, Direction.EAST, false);
+    IecDiagram.wire(gfx, upOrX, y + 21, x + 130, y + 21, x + 130, pinTop);
     for (var i = 0; i < 5; i++) {
-      posX = new int[] {x + 10 + i * 20, x + 10 + i * 20, x + 95};
-      posY =
-          new int[] {
-            i == 0 ? y + height - AbstractTtlGate.PIN_HEIGHT : y + AbstractTtlGate.PIN_HEIGHT,
-            y + 28 - i * 3,
-            y + 28 - i * 3
-          };
-      wire(gfx, posX, posY);
+      final var lane = y + (i == 0 ? 27 : 28 - i * 3);
+      IecDiagram.wire(
+          gfx, x + 10 + i * 20, i == 0 ? pinBot : pinTop, x + 10 + i * 20, lane, upIn, lane);
     }
-    posX = new int[] {x + 96, x + 93, x + 93, x + 110, x + 110};
-    posY = new int[] {y + 13, y + 13, y + 9, y + 9, y + AbstractTtlGate.PIN_HEIGHT};
-    wire(gfx, posX, posY);
-  }
-
-  private static void wire(Graphics g, int[] xs, int[] ys) {
-    final var points = new int[xs.length * 2];
-    for (var i = 0; i < xs.length; i++) {
-      points[i * 2] = xs[i];
-      points[i * 2 + 1] = ys[i];
-    }
-    IecDiagram.wire(g, points);
+    IecDiagram.wire(
+        gfx, upIn, y + 13, upIn - 3, y + 13, upIn - 3, y + 9, x + 110, y + 9, x + 110, pinTop);
   }
 
   @Override

@@ -70,14 +70,14 @@ public class Ttl7447 extends AbstractTtlGate {
   private static void drawStructure(Graphics g, int x, int y, int height) {
     final int pinTop = y + PIN_HEIGHT;
     final int pinBot = y + height - PIN_HEIGHT;
-    // One block-height below the pins, so the stub to each bubble stays visible.
-    final int gateTop = y + 15;
-    final int gateBottom = y + 25;
-    // Lowest rail stays put. The other three move toward it at half the old pitch.
-    final int yA = y + 30;
-    final int yB = y + 33;
-    final int yC = y + 36;
-    final int yD = y + 39;
+    // Segment gates and the four rails are lifted together. The stub above each bubble stays
+    // visible, and the lowest rail stays clear of the blanking gate.
+    final int gateTop = y + 12;
+    final int gateBottom = y + 22;
+    final int yA = y + 27;
+    final int yB = y + 30;
+    final int yC = y + 33;
+    final int yD = y + 36;
     final int[] segmentX = {30, 50, 70, 90, 110, 130, 150};
     final String[] segment = {"f", "g", "a", "b", "c", "d", "e"};
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Paint the current branch into docs/ttl-iec-symbols/compare-30x/after.
-# The script still calls renderTtlDiagrams. The frames are the list gates().
+# Paint every TTL internal diagram from scratch.
+# The output directory is removed first. The default is 30× into
+# docs/ttl-iec-symbols/compare-30x/after.
 # Usage:
 #   ./scripts/render-ttl-diagrams.sh
 #   ./scripts/render-ttl-diagrams.sh path/to/dir
@@ -8,11 +9,10 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-gradle_args=(renderTtlDiagrams --offline)
-if [[ $# -ge 1 ]]; then
-  gradle_args+=("-PttlDiagramDir=$1")
+out=${1:-docs/ttl-iec-symbols/compare-30x/after}
+scale=${2:-30}
+rm -rf "$out"
+if [[ $out != /* ]]; then
+  out=$root/$out
 fi
-if [[ $# -ge 2 ]]; then
-  gradle_args+=("-PttlDiagramScale=$2")
-fi
-exec ./gradlew "${gradle_args[@]}"
+exec ./gradlew renderTtlDiagrams --offline "-PttlDiagramDir=$out" "-PttlDiagramScale=$scale"

@@ -85,6 +85,7 @@ class IecDiagramLibraryRenderTest {
         wirePage(),
         busPage(),
         blockPage(),
+        muxPage(),
         dynamicInputPage(),
         pulsePage());
   }
@@ -270,7 +271,7 @@ class IecDiagramLibraryRenderTest {
     return new Page(
         "bus.png",
         "bus",
-        "Та же ломаная, что у wire, штрихом в 2 пикселя. Отвод входит под 45°: тонкий провод заканчивается на внешнем конце диагонали, а не на оси шины.",
+        "Та же ломаная, что у wire, штрихом в 2 пикселя. Тонкий провод входит под 45° и заканчивается на внешнем конце диагонали. Крайний отвод наклоняется внутрь, поэтому шина не доходит до внешнего контакта. Угол между двумя участками шины срезается такой же диагональю.",
         List.of(
             new Row(
                 "with taps",
@@ -283,12 +284,13 @@ class IecDiagramLibraryRenderTest {
                           final var y = h / 2;
                           final var left = 20;
                           final var right = w - 20;
+                          final var rightTap = right - IecDiagram.BUS_TAP;
                           IecDiagram.bus(
-                              g, left - IecDiagram.BUS_OVERHANG, y, right + IecDiagram.BUS_OVERHANG, y);
-                          final var down = IecDiagram.busTap(g, left, y, Direction.SOUTH);
+                              g, left - IecDiagram.BUS_OVERHANG, y, rightTap + IecDiagram.BUS_OVERHANG, y);
+                          final var down = IecDiagram.busTap(g, left, y, Direction.SOUTH, true);
                           IecDiagram.wire(g, down[0], down[1], down[0], h - 10);
-                          final var up = IecDiagram.busTap(g, right, y, Direction.NORTH);
-                          IecDiagram.wire(g, up[0], up[1], up[0], 10);
+                          final var up = IecDiagram.busTap(g, rightTap, y, Direction.NORTH, false);
+                          IecDiagram.wire(g, up[0], up[1], right, 10);
                         }),
                     new Cell(
                         "corner",
@@ -297,12 +299,15 @@ class IecDiagramLibraryRenderTest {
                         (g, w, h) -> {
                           final var x = 24;
                           final var y = 20;
+                          final var bend = IecDiagram.busBend(x, y, Direction.NORTH, Direction.EAST);
                           IecDiagram.bus(
                               g,
                               x,
                               h - 12,
-                              x,
-                              y,
+                              bend[0],
+                              bend[1],
+                              bend[2],
+                              bend[3],
                               w - 12 + IecDiagram.BUS_OVERHANG,
                               y);
                           final var tap = IecDiagram.busTap(g, x, h - 20, Direction.WEST);
@@ -314,7 +319,15 @@ class IecDiagramLibraryRenderTest {
     return new Page(
         "block.png",
         "block",
-        "Прямоугольник по левому верхнему углу. Пустая подпись рисует только рамку. Надписи и размеры — те, что уже стоят в корпусах.",
+        "Прямоугольник задаётся левым верхним углом. Пустая подпись рисует только рамку. "
+            + "Надписи и размеры взяты из корпусов. "
+            + "В нижнем ряду у блока подписаны контакты. "
+            + "Контакт — точка на ребре, в которой провод входит в блок. "
+            + "Библиотека рисует подпись внутри блока, в полосе вдоль ребра, и центрирует её на этой точке. "
+            + "Полоса занимает половину размера блока поперёк ребра. "
+            + "Если контакты есть и на смежном ребре, полоса занимает треть этой стороны, и подписи не наезжают друг на друга. "
+            + "Все подписи контактов на одном блоке одного размера. Размер берётся по самому узкому контакту. "
+            + "Если контакты не переданы, подписей на рёбрах нет, а центральная надпись остаётся на всём прямоугольнике.",
         List.of(
             new Row(
                 "labels",
@@ -323,13 +336,131 @@ class IecDiagramLibraryRenderTest {
                     blockCell("D", 32, 20, "D"),
                     blockCell("JK", 44, 16, "JK"),
                     blockCell("&", 16, 10, "&"),
-                    blockCell("MUX 80×18", 80, 18, "MUX"),
                     blockCell("COUNTER 70×14", 70, 14, "COUNTER"),
                     blockCell("÷2", 28, 16, "÷2"),
                     blockCell("Σ3", 24, 16, "Σ3"))),
             new Row(
                 "narrow",
-                List.of(blockCell("empty 10×30", 10, 30, ""), blockCell("BI 10×10", 10, 10, "BI")))));
+                List.of(blockCell("empty 10×30", 10, 30, ""), blockCell("BI 10×10", 10, 10, "BI"))),
+            new Row("contacts", List.of(decoderContactsCell(), sideContactsCell()))));
+  }
+
+  private static Page muxPage() {
+    final var facing = new ArrayList<Cell>();
+    for (final var direction : FACING) {
+      facing.add(
+          new Cell(direction.toString(), 120, 110, (g, w, h) -> muxFacing(g, w, h, direction)));
+    }
+    return new Page(
+        "mux.png",
+        "mux",
+        "Широкая сторона — входы данных, короткая сторона смотрит на выход. "
+            + "Верхний ряд — четыре направления, тело 72×18. "
+            + "Нижний ряд — три тела: два входа и одна управляющая линия (40×20), "
+            + "74153 (4 входа, 2 линии, 80×18) и 74151 (8 входов, 3 линии, 90×15). "
+            + "Скос равен 7/20 глубины тела при двух входах и одной управляющей линии и 10/20 в остальных случаях.",
+        List.of(
+            new Row("72×18, 4×2", facing),
+            new Row(
+                "inputs × selects",
+                List.of(
+                    muxCell("2×1", 40, 20, 2, 1),
+                    muxCell("4×2, 80×18", 80, 18, 4, 2),
+                    muxCell("8×3, 90×15", 90, 15, 8, 3)))));
+  }
+
+  private static Cell muxCell(String caption, int width, int height, int inputs, int selects) {
+    final var logicalW = Math.max(110, width + 36);
+    final var logicalH = Math.max(70, height + 36);
+    return new Cell(
+        caption,
+        logicalW,
+        logicalH,
+        (g, w, h) ->
+            IecDiagram.mux(
+                g,
+                (w - width) / 2,
+                (h - height) / 2,
+                width,
+                height,
+                inputs,
+                selects,
+                Direction.SOUTH));
+  }
+
+  private static void muxFacing(Graphics2D g, int w, int h, Direction output) {
+    final var along = 72;
+    final var depth = 18;
+    final var vertical = output == Direction.NORTH || output == Direction.SOUTH;
+    final var width = vertical ? along : depth;
+    final var height = vertical ? depth : along;
+    IecDiagram.mux(
+        g, (w - width) / 2, (h - height) / 2, width, height, 4, 2, output);
+  }
+
+  /** 7442 block: weights on the top edge, output numbers on the bottom. */
+  private static Cell decoderContactsCell() {
+    final var width = 84;
+    final var height = 18;
+    return new Cell(
+        "7442 84×18",
+        width + 28,
+        height + 36,
+        (g, w, h) -> {
+          final var left = (w - width) / 2;
+          final var top = (h - height) / 2;
+          final var contacts = new IecDiagram.Contact[14];
+          for (var i = 0; i < 4; i++) {
+            contacts[i] =
+                new IecDiagram.Contact(left + 12 + i * 20, top, Integer.toString(1 << i));
+          }
+          for (var i = 0; i < 10; i++) {
+            contacts[4 + i] =
+                new IecDiagram.Contact(left + 6 + i * 8, top + height, Integer.toString(i));
+          }
+          IecDiagram.block(g, left, top, width, height, "", contacts);
+          for (var i = 0; i < 4; i++) {
+            final var x = left + 12 + i * 20;
+            IecDiagram.wire(g, x, top - 8, x, top);
+          }
+          for (var i = 0; i < 10; i++) {
+            final var x = left + 6 + i * 8;
+            IecDiagram.wire(g, x, top + height, x, top + height + 8);
+          }
+        });
+  }
+
+  /** Labels on every edge. The top edge has two. */
+  private static Cell sideContactsCell() {
+    final var width = 48;
+    final var height = 32;
+    return new Cell(
+        "four edges",
+        width + 36,
+        height + 36,
+        (g, w, h) -> {
+          final var left = (w - width) / 2;
+          final var top = (h - height) / 2;
+          final var right = left + width;
+          final var bottom = top + height;
+          IecDiagram.block(
+              g,
+              left,
+              top,
+              width,
+              height,
+              "",
+              new IecDiagram.Contact(left + width / 3, top, "A"),
+              new IecDiagram.Contact(left + 2 * width / 3, top, "B"),
+              new IecDiagram.Contact(right, top + height / 2, "D"),
+              new IecDiagram.Contact(left + width / 2, bottom, "Y"),
+              new IecDiagram.Contact(left, top + height / 2, "C"));
+          IecDiagram.wire(g, left + width / 3, top - 8, left + width / 3, top);
+          IecDiagram.wire(g, left + 2 * width / 3, top - 8, left + 2 * width / 3, top);
+          IecDiagram.wire(g, right, top + height / 2, right + 8, top + height / 2);
+          IecDiagram.wire(g, left + width / 2, bottom, left + width / 2, bottom + 8);
+          IecDiagram.wire(g, left - 8, top + height / 2, left, top + height / 2);
+        });
   }
 
   private static Cell blockCell(String caption, int width, int height, String label) {

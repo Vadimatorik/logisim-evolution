@@ -89,13 +89,13 @@ public class Ttl74138 extends AbstractTtlGate {
   private static void drawDecoder(Graphics g, int x, int y, int height) {
     final var pinTop = y + PIN_HEIGHT;
     final var pinBottom = y + height - PIN_HEIGHT;
-    // One gate-height below the pins, so the stub above each bubble is visible.
-    final var gateTop = y + 15;
-    final var gateBottom = y + 23;
-    // Rails move down by their pitch. The lower gates move less, so their bubbles stay off the pins.
-    final var lowerTop = y + 44;
-    final var lowerBottom = y + 50;
-    final var rail = new int[] {y + 29, y + 33, y + 37, y + 41};
+    // Upper gates and the four rails are lifted together, leaving a gap under the bus.
+    final var gateTop = y + 11;
+    final var gateBottom = y + 19;
+    // The lower gates rise by half of that, so their bubbles stay clear of the pins.
+    final var lowerTop = y + 42;
+    final var lowerBottom = y + 48;
+    final var rail = new int[] {y + 25, y + 29, y + 33, y + 37};
     // A, B, C, enable, output attachment, pin, left edge, right edge.
     // Y5's four inputs continue down into Y7; every other tap stops on its rail.
     // nY1 is only as wide as the taps around its straight output. That lets the

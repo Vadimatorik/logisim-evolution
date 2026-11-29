@@ -72,52 +72,81 @@ public class Ttl74153 extends AbstractTtlGate {
             null);
   }
 
-  /** Draw the mux shape (trapezoid) plus connectors for all inputs and outputs.
+  /**
+   * One multiplexer trapezoid, its input numbers, and the S and E marks.
    *
-   * @param graphics the graphics context
-   * @param x the x coordinate of the bottom-left corner of the trapezoid
-   * @param y the y coordinate of the bottom-left corner of the trapezoid
-   * @param top the y coordinate of the top-edge of the device (!)
-   * @param bottom the y coordinate of the bottom-edge of the device (!)
-   * @param direction the direction that the output of the mux is pointing to. Only
-   *                  NORTH and SOUTH are supported.
+   * @param x left of the bounding box
+   * @param y bottom of the box when {@code direction} is north, top when it is south
+   * @param top top edge of the package
+   * @param bottom bottom edge of the package
+   * @param direction output direction, north or south
    */
   private void drawMux(Graphics2D graphics, int x, int y, int top, int bottom, Direction direction) {
     final var g = (Graphics2D) graphics.create();
     final var metrics = g.getFontMetrics();
+    final var bodyHeight = 18;
+    final var lean = 10 * bodyHeight / 20;
+    final var bodyTop = direction == Direction.NORTH ? y - bodyHeight : y;
+    IecDiagram.mux(g, x, bodyTop, 80, bodyHeight, 4, 2, direction);
 
-    if (direction == Direction.NORTH) {
-      IecDiagram.block(g, x, y - 18, 80, 18, "MUX");
-    } else {
-      IecDiagram.block(g, x, y, 80, 18, "MUX");
-    }
-
-    var height = metrics.getAscent();
+    final var ascent = metrics.getAscent();
+    final var numberBaseline = direction == Direction.NORTH ? y - 1 : y + ascent - 1;
 
     for (var i = 0; i < 4; i++) {
-      var str = Integer.toString(3 - i);
-      var width = metrics.stringWidth(str);
-
+      final var str = Integer.toString(3 - i);
+      final var pinX = x + 10 + i * 20;
       if (direction == Direction.NORTH) {
-        IecDiagram.wire(g, x + 10 + i * 20, bottom - AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y + 1);
-        g.drawString(str, x + 10 + i * 20 - (width / 2), y - 1);
+        IecDiagram.wire(g, pinX, bottom - AbstractTtlGate.PIN_HEIGHT, pinX, y + 1);
       } else {
-        IecDiagram.wire(g, x + 10 + i * 20, top + AbstractTtlGate.PIN_HEIGHT, x + 10 + i * 20, y - 1);
-        g.drawString(str, x + 10 + i * 20 - (width / 2), y + height - 1);
+        IecDiagram.wire(g, pinX, top + AbstractTtlGate.PIN_HEIGHT, pinX, y - 1);
       }
+      g.drawString(str, pinX - metrics.stringWidth(str) / 2, numberBaseline);
     }
 
+    // S shares the input-number row and stays just inside the slant, left of input 3.
+    g.drawString(
+        "S", labelX(g, "S", x, y, lean, bodyHeight, direction, numberBaseline), numberBaseline);
     if (direction == Direction.NORTH) {
-      g.drawString("S", x + 1 + (metrics.stringWidth("S") / 2), y - 8 + (height / 2));
-      g.drawString("E", x + 3 + (metrics.stringWidth("E") / 2), y - 14 + (height / 2));
-      IecDiagram.bubble(g, x - 3 + (metrics.stringWidth("E") / 2) + 2, y - 18 + (height / 2) + 2);
+      final var eBaseline = y - 14 + ascent / 2;
+      g.drawString("E", labelX(g, "E", x, y, lean, bodyHeight, direction, eBaseline), eBaseline);
+      openBubble(g, leftEdge(x, y, lean, bodyHeight, direction, y - 13), y - 13);
       IecDiagram.wire(g, x + 40, y - 19, x + 40, y - 22);
     } else {
-      g.drawString("S", x + 1 + (metrics.stringWidth("S") / 2), y + 2 + height);
-      g.drawString("E", x + 3 + (metrics.stringWidth("E") / 2), y + 8 + height);
-      IecDiagram.bubble(g, x - 3 + (metrics.stringWidth("E") / 2) + 2, y + 18 - height + 2);
+      final var eBaseline = y + 8 + ascent;
+      g.drawString("E", labelX(g, "E", x, y, lean, bodyHeight, direction, eBaseline), eBaseline);
+      openBubble(g, leftEdge(x, y, lean, bodyHeight, direction, y + 13), y + 13);
       IecDiagram.wire(g, x + 40, y + 19, x + 40, y + 22);
     }
+  }
+
+  /** Diameter of an inverter circle. Wide enough that the stroke leaves a hollow center. */
+  private static final int BUBBLE = 4;
+
+  /** Open inverter circle outside the body. {@code edgeX} is the slant, and the circle sits to its left. */
+  private static void openBubble(Graphics2D g, int edgeX, int y) {
+    g.drawOval(edgeX - BUBBLE, y - BUBBLE / 2, BUBBLE, BUBBLE);
+  }
+
+  /** X of the left slant at {@code py}. {@code y} is the wide-side coordinate passed to {@link #drawMux}. */
+  private static int leftEdge(int x, int y, int lean, int bodyHeight, Direction direction, int py) {
+    if (direction == Direction.NORTH) return x + lean * (y - py) / bodyHeight;
+    return x + lean * (py - y) / bodyHeight;
+  }
+
+  /**
+   * Draw position whose painted glyph stays just inside the left slant. The slant is steeper toward
+   * the output, so the limit is the glyph end on that side.
+   */
+  private static int labelX(
+      Graphics2D g, String label, int x, int y, int lean, int bodyHeight, Direction direction, int baseline) {
+    final var ink =
+        g.getFont().createGlyphVector(g.getFontRenderContext(), label).getVisualBounds();
+    final var top = baseline + (int) Math.floor(ink.getY());
+    final var edge =
+        Math.max(
+            leftEdge(x, y, lean, bodyHeight, direction, top),
+            leftEdge(x, y, lean, bodyHeight, direction, baseline));
+    return (int) Math.ceil(edge - ink.getX());
   }
 
   @Override
@@ -126,27 +155,30 @@ public class Ttl74153 extends AbstractTtlGate {
 
     final var g = (Graphics2D) painter.getGraphics();
 
+    // Bus entries for S0, S1
+    IecDiagram.wire(g, x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 68, x + 33, y + 65);
+    IecDiagram.wire(g, x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 12, x + 53, y + 15);
+
+    // The bus stops on the slant. A butt cap does not run into the body, and the trapezoids
+    // painted next keep their outline in front of the joint.
+    final var previous = g.getStroke();
+    g.setStroke(new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+    IecDiagram.wire(g, x + 33, y + 65, x + 33, y + 40, x + 53, y + 40, x + 53, y + 15);
+    IecDiagram.wire(g, x + 33, y + height - 22, x + 43, y + height - 22);
+    IecDiagram.wire(g, x + 53, y + 22, x + 62, y + 22);
+    g.setStroke(previous);
+
     drawMux(g, x + 40, y + 65, y, y + height, Direction.NORTH);
     // Y1
     IecDiagram.wire(g, x + 80, y + height - 37, x + 130, y + height - 37, x + 130, y + height - AbstractTtlGate.PIN_HEIGHT);
-    // E1
-    IecDiagram.wire(g, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + height - 28, x + 38, y + height - 28);
+    // E1 stops on the outer side of the inverter circle.
+    IecDiagram.wire(g, x + 10, y + height - AbstractTtlGate.PIN_HEIGHT, x + 10, y + height - 28, x + 42, y + height - 28);
 
     drawMux(g, x + 60, y + 15, y, y + height, Direction.SOUTH);
     // Y2
     IecDiagram.wire(g, x + 100, y + 37, x + 150, y + 37, x + 150, y + AbstractTtlGate.PIN_HEIGHT);
     // E2
-    IecDiagram.wire(g, x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 28, x + 58, y + 28);
-
-    // Bus entries for S0, S1
-    IecDiagram.wire(g, x + 30, y + height - AbstractTtlGate.PIN_HEIGHT, x + 30, y + 68, x + 33, y + 65);
-    IecDiagram.wire(g, x + 50, y + AbstractTtlGate.PIN_HEIGHT, x + 50, y + 12, x + 53, y + 15);
-
-    // S bus
-    g.setStroke(new BasicStroke(2));
-    IecDiagram.wire(g, x + 33, y + 65, x + 33, y + 40, x + 53, y + 40, x + 53, y + 15);
-    IecDiagram.wire(g, x + 33, y + height - 22, x + 41, y + height - 22);
-    IecDiagram.wire(g, x + 53, y + 22, x + 61, y + 22);
+    IecDiagram.wire(g, x + 30, y + AbstractTtlGate.PIN_HEIGHT, x + 30, y + 28, x + 62, y + 28);
   }
 
   private record LogicScope(InstanceState state) {

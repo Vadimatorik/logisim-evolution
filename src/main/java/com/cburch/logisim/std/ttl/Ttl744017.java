@@ -98,8 +98,8 @@ public class Ttl744017 extends AbstractTtlGate {
 
   /**
    * Wide AND under CP0 and CP1, output downward. One counter block replaces the separate counter
-   * and decoder: clock and MR enter its left face, and the output bus leaves the vertical center
-   * of the right face into the half-ring.
+   * and decoder: clock and MR enter its left face, and the output bus meets the spine on a
+   * diagonal. The spine feeds both pin rails.
    */
   @Override
   public void paintInternal(InstancePainter painter, int x, int y, int height, boolean up) {
@@ -125,36 +125,32 @@ public class Ttl744017 extends AbstractTtlGate {
     IecDiagram.wire(g, x + 60, y + 29, x + 60, clockY, cntLeft, clockY);
     IecDiagram.wire(g, x + 30, y + 7, x + 30, resetY, cntLeft, resetY);
 
-    final var spine = x + 128;
-    final var low = y + 48;
+    // End taps slant inward, so each rail stops short of its outer pin. The low rail turns up
+    // the spine on a 45° bend, and the counter joins that spine on a matching diagonal.
+    final var spine = x + 136;
+    final var low = y + 49;
     final var high = y + 14;
-    IecDiagram.bus(g, cntRight, cntMid, spine, cntMid, spine, low);
-    // Pin 7 is right of the spine. The low run covers that tap instead of ending in the air.
+    final var lowLeft = x + 10 + IecDiagram.BUS_TAP - IecDiagram.BUS_OVERHANG;
+    final var lowBend = IecDiagram.busBend(spine, low, Direction.EAST, Direction.NORTH);
+    final var highLeft = x + 90 + IecDiagram.BUS_TAP - IecDiagram.BUS_OVERHANG;
+    final var highRight = x + 150 - IecDiagram.BUS_TAP + IecDiagram.BUS_OVERHANG;
+    final var rise = spine - cntRight;
     IecDiagram.bus(
-        g,
-        x + 10 - IecDiagram.BUS_OVERHANG,
-        low,
-        x + 130 + IecDiagram.BUS_OVERHANG,
-        low);
-    IecDiagram.bus(
-        g,
-        x + 90 - IecDiagram.BUS_OVERHANG,
-        high,
-        x + 150 + IecDiagram.BUS_OVERHANG,
-        high);
-    IecDiagram.bus(g, spine, cntMid, spine, high);
+        g, lowLeft, low, lowBend[0], lowBend[1], lowBend[2], lowBend[3], spine, high);
+    IecDiagram.bus(g, highLeft, high, highRight, high);
+    IecDiagram.bus(g, cntRight, cntMid, spine, cntMid - rise);
 
-    IecDiagram.wire(g, x + 10, low, x + 10, y + 53);
-    IecDiagram.wire(g, x + 30, low, x + 30, y + 53);
-    IecDiagram.wire(g, x + 50, low, x + 50, y + 53);
-    IecDiagram.wire(g, x + 70, low, x + 70, y + 53);
-    IecDiagram.wire(g, x + 90, low, x + 90, y + 53);
-    IecDiagram.wire(g, x + 110, low, x + 110, y + 53);
-    IecDiagram.wire(g, x + 130, low, x + 130, y + 53);
-    IecDiagram.wire(g, x + 90, y + 7, x + 90, high);
-    IecDiagram.wire(g, x + 110, y + 7, x + 110, high);
-    IecDiagram.wire(g, x + 130, y + 7, x + 130, high);
-    IecDiagram.wire(g, x + 150, y + 7, x + 150, high);
+    for (var px = x + 10; px <= x + 130; px += 20) {
+      final var last = px == x + 130;
+      final var busX = last ? px - IecDiagram.BUS_TAP : px + IecDiagram.BUS_TAP;
+      IecDiagram.busTap(g, busX, low, Direction.SOUTH, !last);
+    }
+    for (var px = x + 90; px <= x + 150; px += 20) {
+      final var first = px == x + 90;
+      final var busX = first ? px + IecDiagram.BUS_TAP : px - IecDiagram.BUS_TAP;
+      final var end = IecDiagram.busTap(g, busX, high, Direction.NORTH, !first);
+      IecDiagram.wire(g, end[0], end[1], px, y + PIN_HEIGHT);
+    }
   }
 
   private static Color stateColor(Value value) {

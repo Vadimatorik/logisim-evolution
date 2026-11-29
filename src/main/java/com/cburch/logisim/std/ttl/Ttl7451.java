@@ -73,7 +73,7 @@ public class Ttl7451 extends AbstractTtlGate {
     posX = new int[] {x + 110, x + 110, x + 36, x + 36, x + 40};
     posY = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 13, y + 13, y + 21, y + 21};
     wire(gfx, posX, posY);
-    posX = new int[] {x + 130, x + 130, x + 75, x + 75, x + 74};
+    posX = new int[] {x + 130, x + 130, x + 75, x + 75, x + 70 + IecDiagram.MARK / 2};
     posY = new int[] {y + AbstractTtlGate.PIN_HEIGHT, y + 16, y + 16, y + 30, y + 30};
     wire(gfx, posX, posY);
     posX = new int[] {x + 30, x + 30, x + 78, x + 78, x + 90};
@@ -88,7 +88,7 @@ public class Ttl7451 extends AbstractTtlGate {
     posX = new int[] {x + 90, x + 90, x + 87, x + 87, x + 90};
     posY = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 50, y + 50, y + 39, y + 39};
     wire(gfx, posX, posY);
-    posX = new int[] {x + 110, x + 110, x + 126, x + 126, x + 124};
+    posX = new int[] {x + 110, x + 110, x + 126, x + 126, x + 120 + IecDiagram.MARK / 2};
     posY = new int[] {y + height - AbstractTtlGate.PIN_HEIGHT, y + 40, y + 40, y + 30, y + 30};
     wire(gfx, posX, posY);
   }

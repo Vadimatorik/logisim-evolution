@@ -79,66 +79,77 @@ public class Ttl7487 extends AbstractTtlGate {
   }
 
   /**
-   * Two rows of channels. Shared inverters on pins 1 and 8 feed every channel: /B into the NAND,
-   * /C into the second inverter. Each NAND output and that inverter meet in an XOR.
+   * Two rows of channels. Each NAND sits above its inverter, and both meet an XOR. The Y wires run
+   * on lanes inside the package outline, and each A wire enters the NAND below its top edge.
+   * Shared inverters feed /B into every NAND and /C into every following inverter.
    */
   private static void drawSchematic(Graphics g, int x, int y) {
-    // NAND and the following inverter are the same 10×8 rectangle. Both channels sit low enough
-    // that each output meets the XOR on its left face, clear of the corners.
-    drawNand(g, x, y, 36, 10, 10, 8);
-    drawNot(g, x, y, 36, 20, 10, 8);
-    drawXor(g, x, y, 56, 12, 10, 16);
-    drawNand(g, x, y, 36, 34, 10, 8);
-    drawNot(g, x, y, 36, 43, 10, 8);
-    drawXor(g, x, y, 56, 36, 10, 14);
-    drawNand(g, x, y, 92, 10, 10, 8);
-    drawNot(g, x, y, 92, 20, 10, 8);
-    drawXor(g, x, y, 108, 12, 10, 16);
-    drawNand(g, x, y, 92, 34, 10, 8);
-    drawNot(g, x, y, 92, 43, 10, 8);
-    drawXor(g, x, y, 108, 36, 10, 14);
+    final int topLane = 10;
+    final int botLane = 50;
+    final int busB = 30;
+    final int busC = 33;
+    final int nandX = 36;
+    final int xorX = 56;
+    final int nandRX = 92;
+    final int xorRX = 108;
+    final int box = 10;
+
+    drawNand(g, x, y, nandX, 12, box, 8);
+    drawNot(g, x, y, nandX, 22, box, 6);
+    drawXor(g, x, y, xorX, 13, box, 15);
+    drawNand(g, x, y, nandRX, 12, box, 8);
+    drawNot(g, x, y, nandRX, 22, box, 6);
+    drawXor(g, x, y, xorRX, 13, box, 15);
+    drawNand(g, x, y, nandX, 35, box, 6);
+    drawNot(g, x, y, nandX, 43, box, 6);
+    drawXor(g, x, y, xorX, 35, box, 12);
+    drawNand(g, x, y, nandRX, 35, box, 6);
+    drawNot(g, x, y, nandRX, 43, box, 6);
+    drawXor(g, x, y, xorRX, 35, box, 12);
     drawNotDown(g, x, y, 126, 11, 8, 10);
     drawNotUp(g, x, y, 6, 39, 8, 10);
 
-    wire(g, x, y, 30, 7, 30, 12, 36, 12);
-    wire(g, x, y, 90, 7, 90, 12, 92, 12);
-    wire(g, x, y, 30, 53, 30, 36, 36, 36);
-    wire(g, x, y, 90, 53, 90, 36, 92, 36);
-    wire(g, x, y, 66, 20, 68, 20, 68, 8, 50, 8, 50, 7);
-    wire(g, x, y, 66, 43, 68, 43, 68, 52, 50, 52, 50, 53);
-    wire(g, x, y, 118, 20, 120, 20, 120, 8, 110, 8, 110, 7);
-    wire(g, x, y, 118, 43, 120, 43, 120, 52, 110, 52, 110, 53);
-    wire(g, x, y, 48, 14, 56, 14);
-    wire(g, x, y, 48, 24, 56, 24);
-    wire(g, x, y, 48, 38, 56, 38);
-    wire(g, x, y, 48, 47, 56, 47);
-    wire(g, x, y, 104, 14, 108, 14);
-    wire(g, x, y, 104, 24, 108, 24);
-    wire(g, x, y, 104, 38, 108, 38);
-    wire(g, x, y, 104, 47, 108, 47);
-    wire(g, x, y, 130, 7, 130, 11);
-    // /B from pin 8. The two distribution lines are a pitch of 3 apart.
-    wire(g, x, y, 130, 22, 130, 30, 24, 30);
-    wire(g, x, y, 24, 16, 24, 40);
-    wire(g, x, y, 24, 16, 36, 16);
-    wire(g, x, y, 24, 40, 36, 40);
-    wire(g, x, y, 84, 16, 84, 40);
-    wire(g, x, y, 84, 16, 92, 16);
-    wire(g, x, y, 84, 40, 92, 40);
-    wire(g, x, y, 10, 53, 10, 49);
-    // /C from pin 1, one step below /B.
-    wire(g, x, y, 10, 38, 10, 33, 78, 33);
-    wire(g, x, y, 20, 24, 36, 24);
-    wire(g, x, y, 20, 47, 36, 47);
-    wire(g, x, y, 20, 24, 20, 47);
-    wire(g, x, y, 78, 24, 78, 47);
-    wire(g, x, y, 78, 24, 92, 24);
-    wire(g, x, y, 78, 47, 92, 47);
+    // A into the NAND side, three pixels under the top edge on the upper row.
+    wire(g, x, y, 30, 7, 30, 16, nandX, 16);
+    wire(g, x, y, 90, 7, 90, 16, nandRX, 16);
+    wire(g, x, y, 30, 53, 30, 37, nandX, 37);
+    wire(g, x, y, 90, 53, 90, 37, nandRX, 37);
+    // NAND and inverter outputs into the XOR, clear of its corners.
+    wire(g, x, y, 48, 16, xorX, 16);
+    wire(g, x, y, 48, 25, xorX, 25);
+    wire(g, x, y, 48, 38, xorX, 38);
+    wire(g, x, y, 48, 46, xorX, 46);
+    wire(g, x, y, 104, 16, xorRX, 16);
+    wire(g, x, y, 104, 25, xorRX, 25);
+    wire(g, x, y, 104, 38, xorRX, 38);
+    wire(g, x, y, 104, 46, xorRX, 46);
+    // Y leaves the XOR and reaches the pin on a lane inside the outline.
+    wire(g, x, y, 66, 20, 68, 20, 68, topLane, 50, topLane, 50, 7);
+    wire(g, x, y, 66, 41, 68, 41, 68, botLane, 50, botLane, 50, 53);
+    wire(g, x, y, 118, 20, 120, 20, 120, topLane, 110, topLane, 110, 7);
+    wire(g, x, y, 118, 41, 120, 41, 120, botLane, 110, botLane, 110, 53);
 
-    join(g, x, y, 24, 30);
-    join(g, x, y, 84, 30);
-    join(g, x, y, 20, 33);
-    join(g, x, y, 78, 33);
+    wire(g, x, y, 130, 7, 130, 11);
+    wire(g, x, y, 130, 22, 130, busB, 24, busB);
+    wire(g, x, y, 24, 18, 24, 39);
+    wire(g, x, y, 24, 18, nandX, 18);
+    wire(g, x, y, 24, 39, nandX, 39);
+    wire(g, x, y, 84, 18, 84, 39);
+    wire(g, x, y, 84, 18, nandRX, 18);
+    wire(g, x, y, 84, 39, nandRX, 39);
+    wire(g, x, y, 10, 53, 10, 49);
+    wire(g, x, y, 10, 38, 10, busC, 78, busC);
+    wire(g, x, y, 20, 25, 20, 46);
+    wire(g, x, y, 20, 25, nandX, 25);
+    wire(g, x, y, 20, 46, nandX, 46);
+    wire(g, x, y, 78, 25, 78, 46);
+    wire(g, x, y, 78, 25, nandRX, 25);
+    wire(g, x, y, 78, 46, nandRX, 46);
+
+    join(g, x, y, 24, busB);
+    join(g, x, y, 84, busB);
+    join(g, x, y, 20, busC);
+    join(g, x, y, 78, busC);
   }
 
   private static void drawNand(Graphics g, int x, int y, int left, int top, int width, int height) {

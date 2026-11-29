@@ -16,7 +16,9 @@ import com.cburch.logisim.fpga.designrulecheck.netlistComponent;
 import com.cburch.logisim.instance.InstancePainter;
 import com.cburch.logisim.instance.InstanceState;
 import com.cburch.logisim.instance.StdAttr;
+import com.cburch.logisim.util.GraphicsUtil;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.Graphics;
 
 public class Ttl7493 extends AbstractTtlGate {
@@ -79,83 +81,83 @@ public class Ttl7493 extends AbstractTtlGate {
   private static void drawStructure(Graphics g, int x, int y, int height) {
     final var pinTop = y + PIN_HEIGHT;
     final var pinBottom = y + height - PIN_HEIGHT;
-    final var stageTop = y + 19;
-    final var stageH = 14;
-    final var stageW = 12;
-    final var aLeft = x + 22;
-    final var dLeft = x + 40;
-    final var bLeft = x + 86;
-    final var cLeft = x + 108;
-    final var aRight = aLeft + stageW;
-    final var dRight = dLeft + stageW;
-    final var bRight = bLeft + stageW;
-    final var cRight = cLeft + stageW;
-    stage(g, aLeft, stageTop, stageW, stageH, "A");
-    stage(g, dLeft, stageTop, stageW, stageH, "D");
-    stage(g, bLeft, stageTop, stageW, stageH, "B");
-    stage(g, cLeft, stageTop, stageW, stageH, "C");
-
-    // Clock and reset share the left face. Q leaves the right face, so the top and bottom stay clear.
+    final var stageTop = y + 22;
     final var clockY = stageTop + 4;
-    final var resetY = stageTop + 11;
-    final var qRail = y + 11;
-    final var clockRail = y + 13;
-    // Right-hand Q leads and the QC return stay below the GND label.
-    final var qLow = y + 15;
-    final var returnRail = y + 17;
-    final var resetRail = stageTop + stageH + 4;
-    clockBubble(g, aLeft, clockY);
-    clockBubble(g, dLeft, clockY);
-    clockBubble(g, bLeft, clockY);
-    clockBubble(g, cLeft, clockY);
+    final var qY = stageTop + 8;
+    final var resetY = stageTop + 12;
+    // Right edges sit left of the output pins, so each Q runs right before it rises.
+    final var aLeft = x + 36;
+    final var dLeft = x + 56;
+    final var bLeft = x + 96;
+    final var cLeft = x + 116;
+    final var aRight = aLeft + 8;
+    final var dRight = dLeft + 10;
+    final var bRight = bLeft + 8;
+    final var cRight = cLeft + 8;
+    stage(g, aLeft, stageTop, 8, "A");
+    stage(g, dLeft, stageTop, 10, "D");
+    stage(g, bLeft, stageTop, 8, "B");
+    stage(g, cLeft, stageTop, 8, "C");
+    final var andOut = x + 88;
+    IecDiagram.and(g, andOut, resetY, 8, 8, Direction.EAST, false);
 
+    // CKA drops on its pin, then enters A's clock. The wire stops beyond the bubble.
     IecDiagram.wire(g, x + 10, pinTop, x + 10, clockY, aLeft - IecDiagram.MARK, clockY);
-    // CKB leaves the shared pin column before it climbs to the rail above the stages.
-    IecDiagram.wire(g, x + 10, pinBottom, x + 10, y + 42, x + 14, y + 42, x + 14, clockRail);
-    IecDiagram.wire(g, x + 14, clockRail, x + 80, clockRail, x + 80, clockY, bLeft - IecDiagram.MARK, clockY);
-
-    // Each Q runs right, then up. QA and QD use the high rail; QB and QC stay under GND.
-    final var aStub = aRight + 3;
-    IecDiagram.wire(g, aRight, clockY, aStub, clockY, aStub, qRail, x + 50, qRail, x + 50, pinTop);
-    final var dStub = dRight + 6;
-    IecDiagram.wire(g, dRight, clockY, dStub, clockY, dStub, qRail, x + 70, qRail, x + 70, pinTop);
-    final var bTap = bRight + 4;
-    IecDiagram.wire(g, bRight, clockY, cLeft - IecDiagram.MARK, clockY);
-    IecDiagram.node(g, bTap, clockY);
-    IecDiagram.wire(g, bTap, clockY, bTap, qLow, x + 110, qLow, x + 110, pinTop);
-    final var cStub = cRight + 4;
-    IecDiagram.wire(g, cRight, clockY, cStub, clockY, cStub, qLow, x + 130, qLow, x + 130, pinTop);
-    IecDiagram.node(g, cStub, returnRail);
-    // QC returns along the top of the stages and drops onto D's clock bubble.
+    // CKB leaves the pin on a short stub and steps in off the left wall before the top rail.
     IecDiagram.wire(
-        g, cStub, returnRail, dLeft - IecDiagram.MARK, returnRail, dLeft - IecDiagram.MARK, clockY);
+        g, x + 10, pinBottom, x + 10, pinBottom - 6, x + 22, pinBottom - 6, x + 22, y + 15);
+    IecDiagram.wire(
+        g, x + 22, y + 15, x + 78, y + 15, x + 78, clockY, bLeft - IecDiagram.MARK, clockY);
 
-    final var andOutX = x + 72;
-    final var andOutY = y + 45;
-    final var andLeft = andOutX - 12;
-    IecDiagram.and(g, andOutX, andOutY, 12, 10, Direction.EAST, false);
-    IecDiagram.wire(g, x + 30, pinBottom, x + 30, andOutY - 2, andLeft, andOutY - 2);
-    IecDiagram.wire(g, x + 50, pinBottom, x + 50, andOutY + 2, andLeft, andOutY + 2);
-    // Reset rail under the stages. Each stage takes it on the left face, below the clock.
-    final var resetJoin = andOutX + 4;
-    IecDiagram.wire(g, andOutX, andOutY, resetJoin, andOutY, resetJoin, resetRail);
-    IecDiagram.wire(g, x + 16, resetRail, x + 104, resetRail);
-    IecDiagram.node(g, resetJoin, resetRail);
-    IecDiagram.wire(g, x + 16, resetRail, x + 16, resetY, aLeft, resetY);
-    IecDiagram.wire(g, x + 36, resetRail, x + 36, resetY, dLeft, resetY);
-    IecDiagram.wire(g, x + 78, resetRail, x + 78, resetY, bLeft, resetY);
-    IecDiagram.wire(g, x + 104, resetRail, x + 104, resetY, cLeft, resetY);
+    IecDiagram.wire(g, aRight, qY, x + 50, qY, x + 50, pinTop);
+    IecDiagram.wire(g, dRight, qY, x + 70, qY, x + 70, pinTop);
+    IecDiagram.wire(g, bRight, qY, x + 110, qY, x + 110, pinTop);
+    IecDiagram.wire(g, x + 110, clockY, cLeft - IecDiagram.MARK, clockY);
+    IecDiagram.node(g, x + 110, clockY);
+    IecDiagram.wire(g, cRight, qY, x + 130, qY, x + 130, pinTop);
+    // QC returns above the stages and drops onto D's clock bubble.
+    final var dClock = dLeft - IecDiagram.MARK;
+    IecDiagram.wire(g, dClock, y + 19, x + 130, y + 19);
+    IecDiagram.wire(g, dClock, y + 19, dClock, clockY);
+    IecDiagram.node(g, x + 130, y + 19);
+
+    // Rises sit in the gap between D and the AND, off D's output column.
+    IecDiagram.wire(
+        g, x + 30, pinBottom, x + 30, y + 45, x + 74, y + 45, x + 74, y + 32, x + 80, y + 32);
+    IecDiagram.wire(
+        g, x + 50, pinBottom, x + 50, y + 49, x + 78, y + 49, x + 78, y + 36, x + 80, y + 36);
+    // The AND output runs into B. The bus tap sits on that line.
+    final var resetBus = y + 41;
+    IecDiagram.wire(g, andOut, resetY, bLeft, resetY);
+    IecDiagram.wire(g, x + 92, resetY, x + 92, resetBus);
+    IecDiagram.wire(g, x + 32, resetBus, x + 108, resetBus);
+    // A's reset rises beside the block instead of running out to the left wall.
+    IecDiagram.wire(g, aLeft, resetY, x + 32, resetY, x + 32, resetBus);
+    IecDiagram.wire(g, dLeft, resetY, x + 48, resetY, x + 48, resetBus);
+    IecDiagram.wire(g, cLeft, resetY, x + 108, resetY, x + 108, resetBus);
+    IecDiagram.node(g, x + 48, resetBus);
+    IecDiagram.node(g, x + 92, resetY);
+    IecDiagram.node(g, x + 92, resetBus);
   }
 
-  /** One toggle stage. Clock is on the left; the name is the block center. */
-  private static void stage(Graphics g, int left, int top, int width, int stageH, String name) {
-    IecDiagram.block(g, left, top, width, stageH, name);
+  /**
+   * One toggle stage. Clock and reset are on the left; Q leaves the right at mid-height. Dialog 5
+   * keeps the name clear of the clock wedge, which an auto-sized label in this box would cover.
+   */
+  private static void stage(Graphics g, int left, int top, int width, String name) {
+    IecDiagram.block(g, left, top, width, 16, "");
     IecDiagram.dynamicInput(g, left, top + 4, Direction.EAST);
-  }
-
-  /** Falling-edge clock. The bubble center is outside the left edge; the wire stops on its far side. */
-  private static void clockBubble(Graphics g, int left, int clockY) {
-    IecDiagram.bubble(g, left - IecDiagram.MARK / 2, clockY);
+    IecDiagram.bubble(g, left - IecDiagram.MARK / 2, top + 4);
+    final var previousFont = g.getFont();
+    g.setFont(new Font(Font.DIALOG, Font.PLAIN, 5));
+    GraphicsUtil.drawText(
+        g,
+        name,
+        left + width / 2,
+        top + 8,
+        GraphicsUtil.H_CENTER,
+        GraphicsUtil.V_CENTER_OVERALL);
+    g.setFont(previousFont);
   }
 
   private static TtlRegisterData getStateData(InstanceState state) {

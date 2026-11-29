@@ -114,16 +114,23 @@ public class Ttl74194 extends AbstractTtlGate {
     IecDiagram.wire(g, pinX(x, S1), pinTop, pinX(x, S1), y + 33, x + 76, y + 33, x + 76, rowBottom);
     IecDiagram.wire(g, pinX(x, S0), pinTop, pinX(x, S0), y + 37, x + 68, y + 37, x + 68, rowBottom);
     IecDiagram.wire(g, pinX(x, SL), pinBottom, pinX(x, SL), y + 41, x + 60, y + 41, x + 60, rowBottom);
+    // The stem meets the rail on a 45° bend. D3 slants inward, so the rail stops short of that pin.
     final var busY = y + 45;
-    IecDiagram.wire(g, pinX(x, A), busY, pinX(x, A), pinBottom);
-    IecDiagram.wire(g, pinX(x, B), busY, pinX(x, B), pinBottom);
-    IecDiagram.wire(g, pinX(x, C), busY, pinX(x, C), pinBottom);
-    IecDiagram.wire(g, pinX(x, D), busY, pinX(x, D), pinBottom);
-    final var busLeft = pinX(x, A) - IecDiagram.BUS_OVERHANG;
-    final var busRight = pinX(x, D) + IecDiagram.BUS_OVERHANG;
-    IecDiagram.bus(g, busLeft, busY, busRight, busY);
-    IecDiagram.bus(g, x + 52, busY, x + 52, rowBottom);
-    IecDiagram.wire(g, pinX(x, SR), pinBottom, pinX(x, SR), y + 49, x + 44, y + 49, x + 44, rowBottom);
+    final var stemX = x + 48;
+    final var busRight = pinX(x, D) - IecDiagram.BUS_TAP + IecDiagram.BUS_OVERHANG;
+    final var bend = IecDiagram.busBend(stemX, busY, Direction.SOUTH, Direction.EAST);
+    IecDiagram.bus(g, stemX, rowBottom, bend[0], bend[1], bend[2], bend[3], busRight, busY);
+    final var data = new byte[] {A, B, C, D};
+    for (var i = 0; i < data.length; i++) {
+      final var px = pinX(x, data[i]);
+      final var last = i == data.length - 1;
+      final var busX = last ? px - IecDiagram.BUS_TAP : px + IecDiagram.BUS_TAP;
+      final var end = IecDiagram.busTap(g, busX, busY, Direction.SOUTH, !last);
+      IecDiagram.wire(g, end[0], end[1], px, pinBottom);
+    }
+    // Below the diagonal ends, which sit on the bus plus one tap.
+    final var srLane = busY + IecDiagram.BUS_TAP + 2;
+    IecDiagram.wire(g, pinX(x, SR), pinBottom, pinX(x, SR), srLane, x + 44, srLane, x + 44, rowBottom);
     IecDiagram.wire(
         g, pinX(x, nCLR), pinBottom, pinX(x, nCLR), y + 45, x + 36, y + 45, x + 36, rowBottom + IecDiagram.MARK);
   }

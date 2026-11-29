@@ -96,9 +96,9 @@ public class Ttl74390 extends AbstractTtlGate {
   }
 
   /**
-   * One decade as the datasheet draws it. Outputs leave the long face toward the pins. Clocks and
-   * reset both enter the opposite face, on separate rails, so the short sides stay clear. ÷2 and
-   * ÷5 share one row.
+   * One decade as the datasheet draws it. Both sections share one height. Clock and reset enter
+   * the inner long face, two contacts each, so the outputs can leave the outer face and run
+   * straight to the pins. The reset from the second pin of the half stays on that inner side.
    *
    * @param pinBelow true when this half's pins are on the bottom of the package
    */
@@ -113,24 +113,24 @@ public class Ttl74390 extends AbstractTtlGate {
     final int cp1Pin = pinBelow ? x + 70 : x + 90;
 
     final int blockH = 12;
-    final int blockTop = pinBelow ? pinY - 4 - blockH : pinY + 4;
+    final int div2W = 28;
+    // Two pixels keep the output lead on the outer face and off every input rail.
+    final int blockTop = pinBelow ? pinY - 2 - blockH : pinY + 2;
     final int innerY = pinBelow ? blockTop : blockTop + blockH;
     final int outerY = pinBelow ? blockTop + blockH : blockTop;
     final int sign = pinBelow ? -1 : 1;
-    // Bubble sits on the inner edge. Reset runs four pixels further out. A clock that must
-    // cross the reset column does so eight pixels out, then drops to its bubble.
+    // Clock rail is four pixels out, clear of the bubble. Reset is further out, on its own rail.
+    final int cpRail = innerY + sign * 4;
+    final int resetRail = innerY + sign * 7;
     final int bubbleY = innerY + sign * IecDiagram.MARK / 2;
     final int bubbleFar = innerY + sign * IecDiagram.MARK;
-    final int resetRail = innerY + sign * 4;
-    final int clockRun = innerY + sign * 8;
-    final int div2W = 28;
     final int div2Left = q0 - div2W / 2;
-    final int div2Clock = div2Left + 8;
+    final int div2Clock = div2Left + 6;
+    final int div2Reset = div2Left + 22;
     final int div5Left = q1 - 6;
     final int div5W = q3 + 4 - div5Left;
-    final int div5Clock = div5Left + 10;
-    final int div2Drop = div2Left + div2W - 6;
-    final int div5Drop = div5Left + div5W - 8;
+    final int div5Clock = div5Left + 12;
+    final int div5Reset = div5Left + 34;
     final var into = pinBelow ? Direction.SOUTH : Direction.NORTH;
 
     IecDiagram.block(g, div2Left, blockTop, div2W, blockH, "÷2");
@@ -145,54 +145,11 @@ public class Ttl74390 extends AbstractTtlGate {
     IecDiagram.wire(g, q2, outerY, q2, pinY);
     IecDiagram.wire(g, q3, outerY, q3, pinY);
 
-    // A clock whose pin is on the far side of reset crosses that column on clockRun,
-    // beyond the end of the reset wire. Otherwise it stays on its own pin column.
-    reachClock(g, cp0Pin, pinY, clockRun, mrPin, div2Clock, bubbleFar, sign);
-    reachClock(g, cp1Pin, pinY, clockRun, mrPin, div5Clock, bubbleFar, sign);
-    IecDiagram.wire(g, mrPin, pinY, mrPin, resetRail);
-    // Step around a clock drop when the rail has to pass it.
-    railInto(
-        g,
-        mrPin,
-        resetRail,
-        innerY,
-        clockRun,
-        new int[] {div2Clock, div5Clock},
-        new int[] {div2Drop, div5Drop});
-  }
-
-  /** Pin to {@code clockRun}, across to the clock column, then into the bubble. */
-  private static void reachClock(
-      Graphics g, int pinX, int pinY, int clockRun, int resetX, int clockX, int bubbleFar, int sign) {
-    final boolean crosses = pinX < resetX && resetX < clockX || clockX < resetX && resetX < pinX;
-    if (!crosses) {
-      IecDiagram.wire(g, pinX, pinY, pinX, bubbleFar, clockX, bubbleFar);
-      return;
-    }
-    IecDiagram.wire(g, pinX, pinY, pinX, clockRun, clockX, clockRun, clockX, bubbleFar);
-  }
-
-  /**
-   * Reset rail from {@code fromX} to each drop, stepping into the inner edge. A clock that stands
-   * on that run is passed on {@code aroundY}.
-   */
-  private static void railInto(
-      Graphics g, int fromX, int railY, int edgeY, int aroundY, int[] clocks, int[] drops) {
-    var cursor = fromX;
-    var clockIndex = 0;
-    for (final var drop : drops) {
-      while (clockIndex < clocks.length && clocks[clockIndex] < drop) {
-        final var clock = clocks[clockIndex++];
-        if (clock <= cursor) continue;
-        final var before = clock - 4;
-        final var after = clock + 4;
-        IecDiagram.wire(
-            g, cursor, railY, before, railY, before, aroundY, after, aroundY, after, railY);
-        cursor = after;
-      }
-      IecDiagram.wire(g, cursor, railY, drop, railY, drop, edgeY);
-      cursor = drop;
-    }
+    IecDiagram.wire(g, cp0Pin, pinY, cp0Pin, cpRail, div2Clock, cpRail, div2Clock, bubbleFar);
+    IecDiagram.wire(g, cp1Pin, pinY, cp1Pin, cpRail, div5Clock, cpRail, div5Clock, bubbleFar);
+    IecDiagram.wire(g, mrPin, pinY, mrPin, resetRail, div5Reset, resetRail, div5Reset, innerY);
+    IecDiagram.wire(g, div2Reset, resetRail, div2Reset, innerY);
+    IecDiagram.node(g, div2Reset, resetRail);
   }
 
   private static TtlRegisterData getStateData(InstanceState state) {
